@@ -1,11 +1,10 @@
 # Distribuição das tarefas
 
-| Membro | Tarefas |
-|---|---|
-| Carlos | 1, 6, 14 |
-| Vítor | 2, 7, 15 |
-| Guilherme | 3, 9, 13 |
-| Anael | 4, 8, 11 |
-| Dirce | 5, 10, 12, 16 |
+| Membro/Numero | Tarefas |
 
-Todas as tarefas de 1 a 16 estão atribuídas uma única vez. As tarefas extra (11 a 16) estão incluídas.
+| Carlos Jacinto Nº 54947 | 1, 6, 14 |
+| Vítor Nº 55065 | 2, 7, 15 |
+| Guilherme Saraiva Nº 56159 | 3, 9, 13 |
+| Anael Silva Nº 56189 | 4, 8, 11 |
+| Dircelene Brito Nº 56273 | 5, 10, 12, 16 |
+
