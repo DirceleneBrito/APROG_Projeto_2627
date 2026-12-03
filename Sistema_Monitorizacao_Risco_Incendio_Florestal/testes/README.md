@@ -1,7 +1,7 @@
 # Testes
 
 Criar aqui casos de teste por tarefa. Começar por:
-- matriz de exemplo `dados/Dados_Teste.txt`;
+- matriz de exemplo `dados/Valbom.txt`;
 - matriz vazia ou dimensões mínimas, quando aplicável;
 - matrizes com `-1`;
 - empates;
