@@ -38,6 +38,13 @@ print ("\n Matriz vazia")
 matriz_vazia = []
 mostrar_matriz(matriz_vazia)
 
+# Exercicio de uma matriz com linhas vazias
+print ("\n Matriz linha vazia")
+
+# Matriz com duas linhas vazias e sem columnas
+matriz_linha_vazia = [[],[]]
+mostrar_matriz (matriz_linha_vazia)
+
 # Exercicio de uma Matriz invalida
 print ("\n Matriz invalida")
 
