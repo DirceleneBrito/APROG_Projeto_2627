@@ -1,43 +1,111 @@
-"""Menu principal e ligação entre as tarefas."""
+
+"""
+Menu principal e ligação entre as tarefas já implementadas
+do Sistema de Monitorização do Risco de Incêndios Florestais.
+"""
+
+# Importa Path para localizar a pasta principal do projeto
+# e construir o caminho até ao ficheiro de dados.
+from pathlib import Path
+
+# Importa a função Load, responsável pela Tarefa 1:
+# carregar os dados de um ficheiro.
+from funcoes.ficheiros import Load
+
+# Importa a função mostrar_matriz, responsável pela Tarefa 2:
+# apresentar a matriz no ecrã.
+from funcoes.matriz import mostrar_matriz
 
 
 def mostrar_menu():
-    print("\\n===== Monitorização do Risco de Incêndios Florestais =====")
-    print(" 1 - Carregar ficheiro")
-    print(" 2 - Mostrar matriz")
-    print(" 3 - Mapa de risco")
-    print(" 4 - Ajuste meteorológico")
-    print(" 5 - Estatísticas")
-    print(" 6 - Candidatas a faixa de contenção")
-    print(" 7 - Localização de torre de vigilância")
-    print(" 8 - Propagação do incêndio (1 passo)")
-    print(" 9 - Simulação completa")
-    print("10 - Evolução ao longo de vários dias")
-    print("11 - Percurso de evacuação mais curto (extra)")
-    print("12 - Grupos de combustível (extra)")
-    print("13 - Ficheiro de relatório (extra)")
-    print("14 - Equipas de combate a incêndios (extra)")
-    print("15 - Percurso de travessia mais seguro (extra)")
-    print("16 - Teste de faixa de contenção (extra)")
-    print(" 0 - Sair")
+    """
+    Apresenta as opções das tarefas que já estão implementadas.
+    """
+
+    print("\n===== Monitorização do Risco de Incêndios Florestais =====")
+    print("1 - Carregar ficheiro")
+    print("2 - Mostrar matriz")
+    print("0 - Sair")
 
 
 def executar_menu(estado):
-    """Repete o menu até o utilizador escolher 0."""
+    """
+    Executa o menu principal.
+
+    O parâmetro estado é um dicionário que permite guardar
+    e partilhar os dados carregados entre as diferentes tarefas.
+    """
+
+    # Inicializa a opção com -1 para garantir que o ciclo começa.
     opcao = -1
+
+    # O menu continua a aparecer enquanto o utilizador
+    # não escolher a opção 0.
     while opcao != 0:
+
+        # Apresenta as opções disponíveis.
         mostrar_menu()
+
+        # Tenta ler a opção introduzida pelo utilizador.
         try:
-            opcao = int(input("Opção: "))
+            opcao = int(input("\nEscolha uma opção: "))
+
+        # Se o utilizador introduzir texto em vez de um número,
+        # apresenta uma mensagem de erro e volta ao menu.
         except ValueError:
             print("Opção inválida. Introduza um número.")
             continue
 
+        # OPÇÃO 0 - Sair do programa.
         if opcao == 0:
-            print("Programa terminado.")
-        elif estado["matriz"] is None and opcao not in (1,):
-            print("É necessário carregar primeiro um ficheiro.")
+            print("\nPrograma terminado.")
+
+        # OPÇÃO 1 - Tarefa 1: Carregar ficheiro.
+        elif opcao == 1:
+
+            # Localiza a pasta principal do projeto.
+            # __file__ representa o caminho deste ficheiro (menu.py).
+            # parents[1] permite chegar à pasta principal do projeto.
+            pasta_projeto = Path(__file__).resolve().parents[1]
+
+            # Constrói o caminho até ao ficheiro de dados.
+            ficheiro = pasta_projeto / "dados" / "Dados_Teste.txt"
+
+            # Chama a função Load para carregar os dados.
+            # O resultado contém a região, a data, a hora e a matriz.
+            resultado = Load(str(ficheiro))
+
+            # Verifica se o carregamento foi realizado com sucesso.
+            # Se resultado for None, significa que ocorreu um erro.
+            if resultado is not None:
+
+                # Guarda cada informação no dicionário estado.
+                # Assim, os dados ficam disponíveis para outras tarefas.
+                estado["regiao"] = resultado[0]
+                estado["data"] = resultado[1]
+                estado["hora"] = resultado[2]
+                estado["matriz"] = resultado[3]
+
+                print("\nFicheiro carregado com sucesso.")
+
+        # OPÇÃO 2 - Tarefa 2: Mostrar matriz.
+        elif opcao == 2:
+
+            # Antes de apresentar a matriz, verifica se existe
+            # alguma matriz carregada no dicionário estado.
+            if estado["matriz"] is None:
+
+                # Se ainda não foi carregado nenhum ficheiro,
+                # informa o utilizador de que deve fazê-lo primeiro.
+                print("É necessário carregar primeiro um ficheiro.")
+
+            else:
+
+                # Se existir uma matriz carregada,
+                # apresenta-a através da função mostrar_matriz.
+                print("\nMatriz carregada:")
+                mostrar_matriz(estado["matriz"])
+
+        # Qualquer número diferente de 0, 1 ou 2 é inválido.
         else:
-            # TODO: encaminhar cada opção para a função correspondente.
-            # Manter este menu simples: cálculos devem ficar nos outros módulos.
-            print("Tarefa ainda não implementada.")
+            print("Opção inválida. Escolha 0, 1 ou 2.")
