@@ -72,4 +72,4 @@ def criar_mapa_risco(matriz):
 def ajustar_matriz(matriz, percentagem):
     """Devolve matriz ajustada, sem alterar células -1."""
     # TODO: arredondamento das metades para cima, nunca abaixo de zero.
-    raise NotImplementedError
+    
