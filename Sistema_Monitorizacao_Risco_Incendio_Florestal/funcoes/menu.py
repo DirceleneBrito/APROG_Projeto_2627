@@ -16,6 +16,10 @@ from funcoes.ficheiros import Load
 # apresentar a matriz no ecrã.
 from funcoes.matriz import mostrar_matriz
 
+# Importa a função calcular_estatisticas, responsável pela Tarefa 5:
+# calcular percentagens, média e valor máximo.
+from funcoes.estatisticas import calcular_estatisticas
+
 
 def mostrar_menu():
     """
@@ -25,6 +29,7 @@ def mostrar_menu():
     print("\n===== Monitorização do Risco de Incêndios Florestais =====")
     print("1 - Carregar ficheiro")
     print("2 - Mostrar matriz")
+    print("5 - Estatísticas")
     print("0 - Sair")
 
 
@@ -61,38 +66,35 @@ def executar_menu(estado):
             print("\nPrograma terminado.")
 
         # OPÇÃO 1 - Tarefa 1: Carregar ficheiro.
+        
         elif opcao == 1:
 
-            # Localiza a pasta principal do projeto.
-            # __file__ representa o caminho deste ficheiro (menu.py).
-            # parents[1] permite chegar à pasta principal do projeto.
+            # Obtém a pasta principal do projeto.
             pasta_projeto = Path(__file__).resolve().parents[1]
 
-            # Constrói o caminho até ao ficheiro de dados.
-            ficheiro = pasta_projeto / "dados" / "Dados_Teste.txt"
+            # Constrói o caminho completo para Valbom.txt.
+            ficheiro = pasta_projeto / "dados" / "Valbom.txt"
 
-            # Chama a função Load para carregar os dados.
-            # O resultado contém a região, a data, a hora e a matriz.
-            resultado = Load(str(ficheiro))
+            # Se o ficheiro existir, tenta carregá-lo.
+            if ficheiro.is_file():
 
-            # Verifica se o carregamento foi realizado com sucesso.
-            # Se resultado for None, significa que ocorreu um erro.
-            if resultado is not None:
+                resultado = Load(str(ficheiro))
 
-                # Guarda cada informação no dicionário estado.
-                # Assim, os dados ficam disponíveis para outras tarefas.
-                estado["regiao"] = resultado[0]
-                estado["data"] = resultado[1]
-                estado["hora"] = resultado[2]
-                estado["matriz"] = resultado[3]
+                if resultado is not None:
+                    estado["regiao"] = resultado[0]
+                    estado["data"] = resultado[1]
+                    estado["hora"] = resultado[2]
+                    estado["matriz"] = resultado[3]
 
-                print("\nFicheiro carregado com sucesso.")
+                    print("\nFicheiro carregado com sucesso.")
+
+            else:
+                print("\nNão foi possível localizar Valbom.txt.")
 
         # OPÇÃO 2 - Tarefa 2: Mostrar matriz.
         elif opcao == 2:
 
-            # Antes de apresentar a matriz, verifica se existe
-            # alguma matriz carregada no dicionário estado.
+            # Verifica se existe alguma matriz carregada.
             if estado["matriz"] is None:
 
                 # Se ainda não foi carregado nenhum ficheiro,
@@ -101,11 +103,61 @@ def executar_menu(estado):
 
             else:
 
-                # Se existir uma matriz carregada,
-                # apresenta-a através da função mostrar_matriz.
+                # Apresenta a matriz através da função mostrar_matriz.
                 print("\nMatriz carregada:")
                 mostrar_matriz(estado["matriz"])
 
-        # Qualquer número diferente de 0, 1 ou 2 é inválido.
+        # OPÇÃO 5 - Tarefa 5: Estatísticas.
+        elif opcao == 5:
+
+            # Verifica se existe alguma matriz carregada.
+            if estado["matriz"] is None:
+
+                # A tarefa 5 necessita dos dados carregados
+                # pela tarefa 1.
+                print("É necessário carregar primeiro um ficheiro.")
+
+            else:
+
+                # Calcula as estatísticas utilizando a matriz guardada.
+                # A função devolve um dicionário com os resultados.
+                resultado = calcular_estatisticas(estado["matriz"])
+
+                # Guarda as percentagens dos cinco níveis de risco.
+                percentagens = resultado["percentagens"]
+
+                # Apresenta o título da tarefa.
+                print("\n===== Estatísticas =====")
+
+                # Apresenta a percentagem de cada nível de risco.
+                print(f"L (Baixo): {percentagens['L']:.2f}%")
+                print(f"M (Moderado): {percentagens['M']:.2f}%")
+                print(f"H (Elevado): {percentagens['H']:.2f}%")
+                print(f"V (Muito elevado): {percentagens['V']:.2f}%")
+                print(f"X (Máximo): {percentagens['X']:.2f}%")
+
+                # Verifica se existem células combustíveis.
+                if resultado["media"] is None:
+
+                    # Não é possível calcular média ou máximo
+                    # quando não existem células combustíveis.
+                    print("Média das células combustíveis: N/A")
+                    print("Valor máximo: N/A")
+
+                else:
+
+                    # Apresenta a média com duas casas decimais.
+                    print(
+                        f"Média das células combustíveis: "
+                        f"{resultado['media']:.2f}"
+                    )
+
+                    # Apresenta o valor máximo e a respetiva posição.
+                    print(
+                        f"Valor máximo: {resultado['maximo']} "
+                        f"na posição {resultado['posicao_maximo']}"
+                    )
+
+        # Qualquer opção que não esteja implementada é inválida.
         else:
-            print("Opção inválida. Escolha 0, 1 ou 2.")
+            print("Opção inválida. Escolha 0, 1, 2 ou 5.")
