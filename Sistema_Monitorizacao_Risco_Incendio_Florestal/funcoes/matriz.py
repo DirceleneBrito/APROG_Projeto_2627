@@ -32,18 +32,41 @@ def mostrar_matriz(matriz):
         print(" ".join(texto))
         #Por último, o " ".join serve para juntar todos os valores da linha e apresentá-los.
 
-
+# Tarefa 3
 def classificar_valor(valor):
     """Devolve '.', L, M, H, V ou X conforme o valor."""
-    # TODO: -1 -> '.', 0-19 -> L, 20-39 -> M, 40-59 -> H,
-    # 60-79 -> V, 80 ou mais -> X.
+    #Esta funçao recebe os valores de uma lista e classifica-os de acordo com os seguintes critérios:
+    if valor == -1:
+        return "."
     
+    if valor >= 0 and valor <= 19:
+        return "L"
+    elif valor >= 20 and valor <= 39:
+        return "M"
+    elif valor >= 40 and valor <= 59:
+        return "H"
+    elif valor >= 60 and valor <= 79:
+        return "V"
+    else:
+        return "X"
 
 
 def criar_mapa_risco(matriz):
     """Devolve uma nova matriz com os símbolos dos níveis de risco."""
-    # TODO
-    
+    linhas_mapa = [] #Guarda cada linha, em que os valores já foram convertidos em simbolos
+
+    for linha in matriz:
+        nova_linha = [] #Guarda os simbolos de uma linha
+
+        for valor in linha:
+            simbolo = classificar_valor(valor)
+            nova_linha.append(simbolo)
+
+        # Junta os símbolos com um espaço entre eles.
+        linhas_mapa.append(" ".join(nova_linha))
+
+    # Junta as linhas, colocando uma mudança de linha entre elas.
+    return "\n".join(linhas_mapa)
 
 
 def ajustar_matriz(matriz, percentagem):
