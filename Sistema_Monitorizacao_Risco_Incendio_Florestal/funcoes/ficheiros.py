@@ -48,9 +48,9 @@ def Load(filename):
     n_rows = int(dims[0])
     n_columns = int(dims[1])
 
-    # Verifico se as dimensões são positivas
-    if n_rows <= 0 or n_columns <= 0:
-        print("Erro: dimensões inválidas.")
+        # Verifico se o número de linhas está entre 0 e 30
+    if n_rows > 30:
+        print("Erro: o número de linhas excede o máximo permitido (30).")
         return None
 
     # Verifico se o número de linhas de dados corresponde ao indicado
@@ -80,9 +80,9 @@ def Load(filename):
             print("Erro: existem valores que não são inteiros.")
             return None
 
-        # Verifico se nenhum valor é negativo, exceto -1
-        if any(value < 0 and value != -1 for value in row):
-            print("Erro: valor negativo inválido.")
+        # Verifico se todos os valores são -1 ou estão entre 0 e 1000
+        if any(value != -1 and (value < 0 or value > 1000) for value in row):
+            print("Erro: valor fora do intervalo permitido (-1 ou 0 a 1000).")
             return None
 
         # Adiciono a linha à matriz
