@@ -69,7 +69,36 @@ def criar_mapa_risco(matriz):
     return "\n".join(linhas_mapa)
 
 
+# Tarefa 4
 def ajustar_matriz(matriz, percentagem):
-    """Devolve matriz ajustada, sem alterar células -1."""
-    # TODO: arredondamento das metades para cima, nunca abaixo de zero.
-    
+    """Devolve uma matriz ajustada meteorologicamente, sem alterar a original.
+
+    ``percentagem`` pode ser positiva, negativa ou decimal. As células
+    combustíveis são arredondadas ao inteiro mais próximo, com metades para
+    cima; as células não combustíveis (-1) são preservadas.
+    """
+    # Cria uma matriz nova para manter a matriz recebida sem alterações.
+    matriz_ajustada = []
+
+    for linha in matriz:
+        # Cria uma nova lista para guardar os valores da linha ajustada.
+        nova_linha = []
+        for valor in linha:
+            # O valor -1 identifica uma célula não combustível e fica igual.
+            if valor == -1:
+                nova_linha.append(-1)
+            else:
+                # Aplica a percentagem: valor original * (1 + percentagem / 100).
+                novo_valor = valor * (1 + percentagem / 100)
+
+                # Garante que o resultado não fica abaixo de zero.
+                if novo_valor < 0:
+                    novo_valor = 0
+
+                # Somar 0.5 antes de converter para inteiro arredonda metades para cima.
+                nova_linha.append(int(novo_valor + 0.5))
+
+        # Adiciona a linha ajustada à nova matriz.
+        matriz_ajustada.append(nova_linha)
+
+    return matriz_ajustada 

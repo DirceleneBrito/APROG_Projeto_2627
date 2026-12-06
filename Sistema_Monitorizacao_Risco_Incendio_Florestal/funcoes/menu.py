@@ -16,6 +16,9 @@ from funcoes.ficheiros import Load
 # apresentar a matriz no ecrã.
 from funcoes.matriz import mostrar_matriz
 
+# Importa a função ajustar_matriz e criar_mapa_risco, responsáveis pela Tarefa 4:
+# ajustar matriz segundo a percentagem meteorológica.
+from funcoes.matriz import ajustar_matriz, criar_mapa_risco
 
 def mostrar_menu():
     """
@@ -25,6 +28,7 @@ def mostrar_menu():
     print("\n===== Monitorização do Risco de Incêndios Florestais =====")
     print("1 - Carregar ficheiro")
     print("2 - Mostrar matriz")
+    print("3 - Ajustar a matriz")
     print("0 - Sair")
 
 
@@ -69,7 +73,7 @@ def executar_menu(estado):
             pasta_projeto = Path(__file__).resolve().parents[1]
 
             # Constrói o caminho até ao ficheiro de dados.
-            ficheiro = pasta_projeto / "dados" / "Dados_Teste.txt"
+            ficheiro = pasta_projeto / "dados" / "Valbom.txt"
 
             # Chama a função Load para carregar os dados.
             # O resultado contém a região, a data, a hora e a matriz.
@@ -105,7 +109,24 @@ def executar_menu(estado):
                 # apresenta-a através da função mostrar_matriz.
                 print("\nMatriz carregada:")
                 mostrar_matriz(estado["matriz"])
+        
+        # OPÇÃO 3 - Tarefa 4: Ajustar matriz segundo a percentagem meteorológica.
+        elif opcao == 3:
+            if estado["matriz"] is None:
+                print("É necessário carregar primeiro um ficheiro.")
+                continue
 
-        # Qualquer número diferente de 0, 1 ou 2 é inválido.
+            try:
+                percentagem = float(input("Introduza a percentagem de ajuste: "))
+            except ValueError:
+                print("Percentagem inválida. Introduza um número.")
+                continue
+
+            estado["matriz"] = ajustar_matriz(estado["matriz"], percentagem)
+            print("\nMatriz ajustada:")
+            mostrar_matriz(estado["matriz"])
+            print("\nMapa de risco atualizado:")
+            print(criar_mapa_risco(estado["matriz"]))
+        # Qualquer número diferente de 0, 1, 2 ou 3 é inválido.
         else:
-            print("Opção inválida. Escolha 0, 1 ou 2.")
+            print("Opção inválida. Escolha 0, 1, 2 ou 3.")
