@@ -14,7 +14,7 @@ def pedir_k(matriz):
         return k
     #Verifica se é ímpar, maior ou igual a 1 e menor ou igual ao máximo.
     else:
-        print (f"O valor de k deve ser ímpar e estar compreendido entre 1 e {max}.")
+        print (f"Invalid K: it must be odd, at least 1 and at most {max}.")
         return 
 
 def media_janela(matriz, r, c, k):
@@ -52,12 +52,12 @@ def localizar_torre(matriz, k):
             if media is not None:
                 media = round(media, 2)
                 #Esta linha arredonda para duas casas decimais.
-            if mejor_media is None or media > mejor_media:
+                if mejor_media is None or media > mejor_media:
                 #Esta é a linha que determina se a janela ficará virada para norte ou para oeste.
                 #Em caso de empate, optar pelo primeiro resultado favorece mais o norte e, se ficarem na mesma linha, favorece mais o oeste.
-                mejor_media = media
-                mejor_pos = (i + k // 2, j + k // 2)
-                #K//2 calcula metade do tamanho da venda, e i e j servem para determinar a linha e a coluna centrais.
+                     mejor_media = media
+                     mejor_pos = (i + k // 2, j + k // 2)
+                     #K//2 calcula metade do tamanho da venda, e i e j servem para determinar a linha e a coluna centrais.
     return mejor_pos, mejor_media
 
 def torre_vigilancia (matriz):
