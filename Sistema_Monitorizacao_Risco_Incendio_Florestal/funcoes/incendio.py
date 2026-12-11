@@ -37,10 +37,11 @@ def propagar_um_passo(matriz, a_arder, vento):
         if not (0 <= coluna < len(matriz[linha])):
             continue
 
+        # Identifica o nível de risco da célula que já está a arder.
         nivel_origem = classificar_valor(matriz[linha][coluna])
 
-        # Uma célula não combustível nunca pode estar em combustão.
-        if nivel_origem == ".":
+        # As células dos níveis L e . não podem arder nem propagar o incêndio.
+        if nivel_origem in (".", "L"):
             continue
 
         for _, deslocamento_linha, deslocamento_coluna in vizinhos:
