@@ -1,9 +1,13 @@
+# Importar a função que transforma os valores da matriz
+# nos respetivos níveis de risco: L, M, H, V, X ou .
+from funcoes.matriz import criar_mapa_risco
+
 """Análises espaciais e agrupamentos (tarefas 7 e 12)."""
 #Tarefa 7
 def pedir_k(matriz):
     """Esta função verifica se o valor k está correto"""
     try:
-        k = int(input("Inserte el valor impar: "))
+        k = int(input("Insira o valor ímpar: "))
     except ValueError:
         print("El valor tiene que ser un numero")
         return
@@ -69,14 +73,169 @@ def torre_vigilancia (matriz):
     pos, media = localizar_torre(matriz, k)
     #Esta linea recoge el valor de mejor_pos y mejor_media.
     if pos is None:
-        print ("No suitable location.")
+        print ("não há local adequado.")
     else:
-        print(f"Watchtower at {pos}")
-        print(f"Average of the window: {media:.2f}")
+        print(f"Torre de vigia em {pos}")
+        print(f"Média da janela: {media:.2f}")
     
 
 
+
 def encontrar_grupos(matriz, nivel_limite):
-    """Encontra componentes ligadas horizontal/verticalmente (tarefa 12)."""
-    # TODO: tamanhos decrescentes; desempate do maior por ordem de linhas.
+    """Encontra os grupos de combustível da matriz (tarefa 12).
+
+    Um grupo é formado por células com nível igual ou superior
+    ao limite escolhido, ligadas horizontal ou verticalmente.
+    """
+
+    # Definir a ordem dos níveis de combustível.
+    niveis = ["L", "M", "H", "V", "X"]
+
+    # Verificar se o nível introduzido é válido.
+    if nivel_limite not in niveis:
+        return None
+
+    # Obter a posição do nível limite na lista.
+    limite = niveis.index(nivel_limite)
+
+    # Criar o mapa com os símbolos dos níveis de risco.
+    mapa = criar_mapa_risco(matriz)
+
+    # Obter o número de linhas da matriz.
+    linhas = len(mapa)
+
+    # Se a matriz estiver vazia, não existem grupos.
+    if linhas == 0:
+        return {
+            "numero_grupos": 0,
+            "tamanhos": [],
+            "maior_tamanho": 0,
+            "primeira_celula_maior": None
+        }
+
+    # Obter o número de colunas.
+    colunas = len(mapa[0])
+
+    # Criar uma matriz de controlo para identificar
+    # as células que já foram visitadas.
+    visitadas = []
+
+    for i in range(linhas):
+        nova_linha = []
+
+        for j in range(colunas):
+            nova_linha.append(False)
+
+        visitadas.append(nova_linha)
+
+    # Lista que vai guardar todos os grupos encontrados.
+    grupos = []
+
+    # Percorrer a matriz da esquerda para a direita
+    # e de cima para baixo.
+    for i in range(linhas):
+        for j in range(colunas):
+
+            # Obter o nível da célula atual.
+            nivel = mapa[i][j]
+
+            # Verificar se a célula pertence a um grupo.
+            if nivel != "." and niveis.index(nivel) >= limite:
+
+                # Só iniciar um novo grupo se a célula
+                # ainda não tiver sido visitada.
+                if not visitadas[i][j]:
+
+                    # Criar uma lista para guardar as células
+                    # pertencentes ao grupo atual.
+                    grupo = []
+
+                    # Criar uma lista de posições por explorar.
+                    pendentes = [(i, j)]
+
+                    # Marcar a célula inicial como visitada.
+                    visitadas[i][j] = True
+
+                    # Continuar enquanto existirem posições
+                    # por analisar.
+                    while len(pendentes) > 0:
+
+                        # Retirar a última posição da lista.
+                        linha, coluna = pendentes.pop()
+
+                        # Adicionar a posição ao grupo.
+                        grupo.append((linha, coluna))
+
+                        # Definir as quatro direções possíveis:
+                        # cima, baixo, esquerda e direita.
+                        vizinhos = [
+                            (linha - 1, coluna),
+                            (linha + 1, coluna),
+                            (linha, coluna - 1),
+                            (linha, coluna + 1)
+                        ]
+
+                        # Analisar os quatro vizinhos.
+                        for nova_linha, nova_coluna in vizinhos:
+
+                            # Verificar se o vizinho está dentro
+                            # dos limites da matriz.
+                            if (0 <= nova_linha < linhas and
+                                0 <= nova_coluna < colunas):
+
+                                # Obter o nível do vizinho.
+                                nivel_vizinho = mapa[nova_linha][nova_coluna]
+
+                                # Verificar se o vizinho pode
+                                # pertencer ao grupo.
+                                if (not visitadas[nova_linha][nova_coluna]
+                                    and nivel_vizinho != "."
+                                    and niveis.index(nivel_vizinho) >= limite):
+
+                                    # Marcar o vizinho como visitado.
+                                    visitadas[nova_linha][nova_coluna] = True
+
+                                    # Adicionar o vizinho às posições
+                                    # que ainda precisam de ser analisadas.
+                                    pendentes.append((nova_linha, nova_coluna))
+
+                    # Depois de encontrar todas as células
+                    # ligadas, guardar o grupo completo.
+                    grupos.append(grupo)
+
+    # Criar uma lista com o tamanho de cada grupo.
+    tamanhos = []
+
+    for grupo in grupos:
+        tamanhos.append(len(grupo))
+
+    # Ordenar os tamanhos por ordem decrescente.
+    tamanhos.sort(reverse=True)
+
+    # Inicializar os dados do maior grupo.
+    maior_tamanho = 0
+    primeira_celula_maior = None
+
+    # Percorrer os grupos pela ordem em que foram encontrados.
+    for grupo in grupos:
+
+        # Obter o tamanho do grupo atual.
+        tamanho = len(grupo)
+
+        # Atualizar apenas quando encontramos um grupo maior.
+        # Assim, em caso de empate, fica o primeiro encontrado.
+        if tamanho > maior_tamanho:
+
+            maior_tamanho = tamanho
+
+            # Guardar a primeira célula do grupo.
+            primeira_celula_maior = grupo[0]
+
+    # Devolver os resultados da análise.
+    return {
+        "numero_grupos": len(grupos),
+        "tamanhos": tamanhos,
+        "maior_tamanho": maior_tamanho,
+        "primeira_celula_maior": primeira_celula_maior
+    }
 

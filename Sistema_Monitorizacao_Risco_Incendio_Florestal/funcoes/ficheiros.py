@@ -1,3 +1,15 @@
+
+# Permite trabalhar com caminhos de ficheiros e pastas.
+from pathlib import Path
+
+# Permite converter texto em datas e horas.
+from datetime import datetime
+
+# Importa a função que compara duas matrizes.
+from funcoes.estatisticas import comparar_medicoes
+
+
+
 def Load(filename):
 
     # Tento abrir o ficheiro indicado só para leitura ("r")
@@ -95,3 +107,164 @@ def Load(filename):
     return region, date, time, matrix
 
 
+def evolucao_varios_dias(caminho_pasta):
+    """Analisa a evolução do risco através de vários ficheiros .txt."""
+
+    # Converte o caminho recebido numa representação Path.
+    pasta = Path(caminho_pasta)
+
+    # Verifica se a pasta existe e se é realmente uma pasta.
+    if not pasta.exists() or not pasta.is_dir():
+        print("Erro: a pasta indicada não existe.")
+        return
+
+    # Procura todos os ficheiros com extensão .txt na pasta.
+    ficheiros = list(pasta.glob("*.txt"))
+
+    # Verifica se foram encontrados ficheiros.
+    if len(ficheiros) == 0:
+        print("Erro: não existem ficheiros .txt na pasta.")
+        return
+
+    # Lista que vai guardar todas as medições carregadas.
+    medicoes = []
+
+    # Percorre todos os ficheiros encontrados.
+    for ficheiro in ficheiros:
+
+        # Carrega os dados do ficheiro através da função Load().
+        resultado = Load(str(ficheiro))
+
+        # Verifica se o carregamento foi bem-sucedido.
+        if resultado is None:
+            print("Erro ao carregar o ficheiro:", ficheiro.name)
+            return
+
+        # Separa os dados devolvidos pela função Load().
+        regiao = resultado[0]
+        data = resultado[1]
+        hora = resultado[2]
+        matriz = resultado[3]
+
+        # Junta a data e a hora e converte-as num objeto datetime.
+        try:
+            data_hora = datetime.strptime(
+                data + " " + hora,
+                "%Y/%m/%d %H:%M"
+            )
+        except (ValueError, TypeError):
+            print("Erro: data ou hora inválida no ficheiro:", ficheiro.name)
+            return
+
+        # Guarda todas as informações desta medição.
+        medicoes.append({
+            "ficheiro": ficheiro.name,
+            "regiao": regiao,
+            "data": data,
+            "hora": hora,
+            "data_hora": data_hora,
+            "matriz": matriz
+        })
+
+    # Ordena as medições pela data e hora, da mais antiga para a mais recente.
+    medicoes.sort(key=lambda medicao: medicao["data_hora"])
+
+    # Utiliza a primeira matriz como referência para verificar as dimensões.
+    matriz_referencia = medicoes[0]["matriz"]
+
+    # Obtém o número de linhas da matriz de referência.
+    numero_linhas = len(matriz_referencia)
+
+    # Obtém o número de colunas.
+    if numero_linhas > 0:
+        numero_colunas = len(matriz_referencia[0])
+    else:
+        numero_colunas = 0
+
+    # Verifica se todas as matrizes têm as mesmas dimensões.
+    for medicao in medicoes:
+
+        matriz = medicao["matriz"]
+
+        # Verifica se o número de linhas é igual.
+        if len(matriz) != numero_linhas:
+            print(
+                "Erro: dimensões diferentes no ficheiro:",
+                medicao["ficheiro"]
+            )
+            return
+
+        # Verifica se o número de colunas é igual em todas as linhas.
+        for linha in matriz:
+            if len(linha) != numero_colunas:
+                print(
+                    "Erro: dimensões diferentes no ficheiro:",
+                    medicao["ficheiro"]
+                )
+                return
+
+    # Apresenta a lista de medições por ordem cronológica.
+    print("\nMedições por ordem cronológica:")
+
+    for i in range(len(medicoes)):
+        medicao = medicoes[i]
+
+        print(
+            "  " + str(i + 1) + ". "
+            + medicao["data"] + " "
+            + medicao["hora"] + " ("
+            + medicao["ficheiro"] + ")"
+        )
+
+    # Compara cada medição com a medição seguinte.
+    print("\nAlterações entre medições consecutivas:")
+
+    for i in range(len(medicoes) - 1):
+
+        # Obtém a medição atual e a seguinte.
+        medicao_inicial = medicoes[i]
+        medicao_final = medicoes[i + 1]
+
+        # Compara as duas matrizes.
+        resultados = comparar_medicoes(
+            medicao_inicial["matriz"],
+            medicao_final["matriz"]
+        )
+
+        # Apresenta a percentagem de células que mudaram de nível.
+        print(
+            "\nAlteração "
+            + medicao_inicial["data"] + " "
+            + medicao_inicial["hora"] + " -> "
+            + medicao_final["data"] + " "
+            + medicao_final["hora"] + ": "
+            + str(resultados["percentagem_alteracao"])
+            + "% das células mudaram de nível"
+        )
+
+    # Obtém a primeira e a última medição cronológica.
+    primeira = medicoes[0]
+    ultima = medicoes[-1]
+
+    # Compara a primeira medição com a última.
+    resultados_finais = comparar_medicoes(
+        primeira["matriz"],
+        ultima["matriz"]
+    )
+
+    # Apresenta os três maiores aumentos de valor.
+    print("\nTrês maiores aumentos entre a primeira e a última medição:")
+
+    maiores_aumentos = resultados_finais["maiores_aumentos"]
+
+    # Verifica se foram encontrados aumentos positivos.
+    if len(maiores_aumentos) == 0:
+        print("Não foram encontrados aumentos de valor.")
+    else:
+
+        # Apresenta a linha, a coluna e o aumento de cada célula.
+        for linha, coluna, aumento in maiores_aumentos:
+            print(
+                "  (" + str(linha) + ", "
+                + str(coluna) + "): +" + str(aumento)
+            )
