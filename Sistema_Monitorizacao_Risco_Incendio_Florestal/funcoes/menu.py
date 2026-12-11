@@ -26,8 +26,8 @@ from funcoes.estatisticas import calcular_estatisticas
 # Tarefa 6: identificar candidatas a faixas de contenção.
 from funcoes.faixas import firebreak_candidates
 
-# Tarefa 7: localizar torre de vigilância.
-from funcoes.analise import torre_vigilancia
+# Tarefas 7 e 12: análises espaciais e agrupamentos.
+from funcoes.analise import torre_vigilancia, encontrar_grupos
 
 # Tarefa 8: propagar o incêndio durante um passo.
 from funcoes.incendio import propagar_um_passo
@@ -386,15 +386,49 @@ def executar_menu(estado):
         # OPÇÃO 12 - Tarefa 12: Grupos de combustível.
         elif opcao == 12:
 
+            # Verificar se já foi carregada uma matriz.
             if estado["matriz"] is None:
                 print("É necessário carregar primeiro um ficheiro.")
                 continue
 
-            # A função encontrar_grupos ainda está por implementar.
-            print(
-                "\nA identificação de grupos de combustível "
-                "ainda aguarda implementação."
+            print("\n===== Grupos de combustível =====")
+
+            # Solicitar ao utilizador o nível limite.
+            nivel_limite = input(
+                "Introduza o nível limite (L, M, H, V ou X): "
+            ).strip().upper()
+
+            # Verificar se o nível introduzido é válido.
+            if nivel_limite not in ["L", "M", "H", "V", "X"]:
+                print("Nível inválido. Escolha L, M, H, V ou X.")
+                continue
+
+            # Encontrar os grupos de combustível.
+            resultado = encontrar_grupos(
+                estado["matriz"],
+                nivel_limite
             )
+
+            # Apresentar o número de grupos encontrados.
+            print("\nNúmero de grupos:", resultado["numero_grupos"])
+
+            # Apresentar os tamanhos por ordem decrescente.
+            print("Tamanhos dos grupos:", resultado["tamanhos"])
+
+            # Verificar se foi encontrado pelo menos um grupo.
+            if resultado["numero_grupos"] > 0:
+
+                # Apresentar o tamanho do maior grupo.
+                print("Tamanho do maior grupo:", resultado["maior_tamanho"])
+
+                # Obter a primeira célula do maior grupo.
+                primeira_celula = resultado["primeira_celula_maior"]
+
+                # Apresentar a posição da primeira célula.
+                print("Primeira célula do maior grupo:", primeira_celula)
+
+            else:
+                print("Não foram encontrados grupos para este nível.")
 
         # OPÇÃO 13 - Ficheiro de relatório.
         elif opcao == 13:

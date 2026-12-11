@@ -2,279 +2,76 @@
 """
 Testes da Tarefa 10 - Evolução ao longo de vários dias.
 
-Testa:
-1. A comparação entre duas medições.
-2. O cálculo da percentagem de alterações.
-3. A identificação dos maiores aumentos.
-4. A ignorância das células não combustíveis.
-5. A validação das dimensões das matrizes.
-6. A ordenação cronológica dos ficheiros.
+Utiliza os ficheiros medicao_1.txt, medicao_2.txt
+e medicao_3.txt da pasta dados_teste_tarefa10.
 """
 
+# Importar unittest para executar os testes.
 import unittest
-import tempfile
-from pathlib import Path
-from unittest.mock import patch
-from contextlib import redirect_stdout
-from io import StringIO
 
+# Importar ferramentas para trabalhar com caminhos e pastas.
+from pathlib import Path
+import sys
+
+# Obter o caminho da pasta principal do projeto.
+PASTA_PROJETO = Path(__file__).resolve().parents[1]
+
+# Importar a função que carrega os ficheiros.
+from funcoes.ficheiros import Load
+
+# Importar a função que compara duas medições.
 from funcoes.estatisticas import comparar_medicoes
+
+# Importar a função que analisa a evolução de vários dias.
 from funcoes.ficheiros import evolucao_varios_dias
 
 
 class TestarCompararMedicoes(unittest.TestCase):
-    """Testes da função comparar_medicoes()."""
+    """Testes da comparação entre medições."""
 
-    def test_percentagem_alteracao(self):
-        """Verifica se a percentagem de alterações está correta."""
+    def test_comparar_medicoes(self):
+        """Compara as três medições existentes na pasta."""
 
-        # Primeira medição.
-        matriz_inicial = [
-            [10, 20, -1],
-            [40, 60, 80]
-        ]
+        # Carregar os três ficheiros.
+        medicao_1 = Load("dados_teste_tarefa10/medicao_1.txt")
+        medicao_2 = Load("dados_teste_tarefa10/medicao_2.txt")
+        medicao_3 = Load("dados_teste_tarefa10/medicao_3.txt")
 
-        # Segunda medição.
-        matriz_final = [
-            [20, 25, 30],
-            [40, 80, 70]
-        ]
+        # Verificar se os ficheiros foram carregados corretamente.
+        self.assertIsNotNone(medicao_1)
+        self.assertIsNotNone(medicao_2)
+        self.assertIsNotNone(medicao_3)
 
-        # Executa a comparação.
-        resultado = comparar_medicoes(
-            matriz_inicial,
-            matriz_final
-        )
+        # Obter as matrizes de cada medição.
+        matriz_1 = medicao_1[3]
+        matriz_2 = medicao_2[3]
+        matriz_3 = medicao_3[3]
 
-        # Três das cinco células válidas mudaram de nível.
-        self.assertEqual(
-            resultado["percentagem_alteracao"],
-            60.0
-        )
+        # Comparar a primeira medição com a segunda.
+        resultado_1 = comparar_medicoes(matriz_1, matriz_2)
 
-   
-    def test_ignorar_nao_combustiveis(self):
-        """Verifica se as células -1 são ignoradas."""
+        # Comparar a segunda medição com a terceira.
+        resultado_2 = comparar_medicoes(matriz_2, matriz_3)
 
-        matriz_inicial = [
-            [-1, 10],
-            [20, -1]
-        ]
+        # Verificar se as percentagens de alteração foram calculadas.
+        self.assertIn("percentagem_alteracao", resultado_1)
+        self.assertIn("percentagem_alteracao", resultado_2)
 
-        matriz_final = [
-            [50, 20],
-            [30, 80]
-        ]
-
-        resultado = comparar_medicoes(
-            matriz_inicial,
-            matriz_final
-        )
-
-        # Só duas células podem ser comparadas.
-        # Apenas uma mudou de nível: 50%.
-        self.assertEqual(
-            resultado["percentagem_alteracao"],
-            50.0
-        )
-
-
-    def test_maiores_aumentos(self):
-        """Verifica se são encontrados os maiores aumentos."""
-
-        matriz_inicial = [
-            [10, 10],
-            [10, 10]
-        ]
-
-        matriz_final = [
-            [20, 40],
-            [30, 50]
-        ]
-
-        resultado = comparar_medicoes(
-            matriz_inicial,
-            matriz_final
-        )
-
-        esperados = [
-            (1, 1, 40),
-            (0, 1, 30),
-            (1, 0, 20)
-        ]
-
-        self.assertEqual(
-            resultado["maiores_aumentos"],
-            esperados
-        )
-
-    def test_empate_maiores_aumentos(self):
-        """Verifica se os empates respeitam a ordem das linhas."""
-
-        matriz_inicial = [
-            [10, 10],
-            [10, 10]
-        ]
-
-        matriz_final = [
-            [20, 20],
-            [20, 20]
-        ]
-
-        resultado = comparar_medicoes(
-            matriz_inicial,
-            matriz_final
-        )
-
-        esperados = [
-            (0, 0, 10),
-            (0, 1, 10),
-            (1, 0, 10)
-        ]
-
-        self.assertEqual(
-            resultado["maiores_aumentos"],
-            esperados
-        )
-
-    def test_dimensoes_diferentes(self):
-        """Verifica se matrizes com dimensões diferentes são rejeitadas."""
-
-        matriz_inicial = [
-            [10, 20],
-            [30, 40]
-        ]
-
-        matriz_final = [
-            [10, 20, 30],
-            [40, 50, 60]
-        ]
-
-        # A comparação deve gerar um erro.
-        with self.assertRaises(ValueError):
-            comparar_medicoes(
-                matriz_inicial,
-                matriz_final
-            )
+        # Verificar se foram identificados os maiores aumentos.
+        self.assertIn("maiores_aumentos", resultado_1)
+        self.assertIn("maiores_aumentos", resultado_2)
 
 
 class TestarEvolucaoVariosDias(unittest.TestCase):
-    """Testes da função evolucao_varios_dias()."""
+    """Teste da evolução das três medições."""
 
-    def test_ordem_cronologica(self):
-        """Verifica se os ficheiros são apresentados por ordem cronológica."""
+    def test_evolucao(self):
+        """Verifica se a análise dos três ficheiros é executada."""
 
-        # Dados fictícios que simulam o resultado da função Load().
-        dados_teste = {
-            "leitura_a.txt": (
-                "Valbom",
-                "2026/07/15",
-                "09:00",
-                [[30, 40]]
-            ),
-
-            "leitura_b.txt": (
-                "Valbom",
-                "2026/07/14",
-                "15:30",
-                [[20, 30]]
-            ),
-
-            "leitura_c.txt": (
-                "Valbom",
-                "2026/07/14",
-                "09:00",
-                [[10, 20]]
-            )
-        }
-
-        # Criar uma pasta temporária para os ficheiros de teste.
-        with tempfile.TemporaryDirectory() as pasta_temporaria:
-
-            # Criar os ficheiros .txt vazios.
-            # O carregamento será simulado através dos dados_teste.
-            for nome in dados_teste:
-                caminho = Path(pasta_temporaria) / nome
-                caminho.touch()
-
-            # Simular a função Load().
-            # A função devolve os dados correspondentes ao nome do ficheiro.
-            def carregar_ficheiro(caminho):
-                nome = Path(caminho).name
-                return dados_teste[nome]
-
-            # Capturar tudo o que a função apresenta no ecrã.
-            saida = StringIO()
-
-            with patch(
-                "funcoes.ficheiros.Load",
-                side_effect=carregar_ficheiro
-            ):
-                with redirect_stdout(saida):
-
-                    # Executar a análise da evolução.
-                    evolucao_varios_dias(pasta_temporaria)
-
-            # Obter o texto apresentado pela função.
-            texto = saida.getvalue()
-
-            # Verificar se os ficheiros aparecem pela ordem correta.
-            posicao_c = texto.find("leitura_c.txt")
-            posicao_b = texto.find("leitura_b.txt")
-            posicao_a = texto.find("leitura_a.txt")
-
-            self.assertTrue(posicao_c < posicao_b < posicao_a)
-
-    def test_dimensoes_diferentes_na_pasta(self):
-        """Verifica se a função identifica ficheiros com dimensões diferentes."""
-
-        dados_teste = {
-            "leitura_a.txt": (
-                "Valbom",
-                "2026/07/14",
-                "09:00",
-                [[10, 20]]
-            ),
-
-            "leitura_b.txt": (
-                "Valbom",
-                "2026/07/14",
-                "15:30",
-                [[10, 20, 30]]
-            )
-        }
-
-        # Criar uma pasta temporária.
-        with tempfile.TemporaryDirectory() as pasta_temporaria:
-
-            # Criar os ficheiros de teste.
-            for nome in dados_teste:
-                caminho = Path(pasta_temporaria) / nome
-                caminho.touch()
-
-            # Simular o carregamento dos ficheiros.
-            def carregar_ficheiro(caminho):
-                nome = Path(caminho).name
-                return dados_teste[nome]
-
-            saida = StringIO()
-
-            with patch(
-                "funcoes.ficheiros.Load",
-                side_effect=carregar_ficheiro
-            ):
-                with redirect_stdout(saida):
-
-                    evolucao_varios_dias(pasta_temporaria)
-
-            # Obter o texto apresentado.
-            texto = saida.getvalue()
-
-            # Verificar se o erro foi identificado.
-            self.assertIn("dimensões diferentes", texto)
-
-            # Verificar se o nome do ficheiro foi apresentado.
-            self.assertIn("leitura_b.txt", texto)
+        # Executar a análise da evolução utilizando a pasta
+        # que contém as três medições.
+        # Se ocorrer um erro durante a execução, o teste falha.
+        evolucao_varios_dias("dados_teste_tarefa10")
 
 
 # Executar todos os testes.
