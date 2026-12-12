@@ -94,8 +94,103 @@ def calcular_estatisticas(matriz):
     }
 
 
-def comparar_medicoes(medicao_inicial, medicao_final):
-    """Compara níveis entre medições e encontra os três maiores aumentos."""
 
-    # TODO: implementar a tarefa 10.
-    # Esta função ainda não está implementada.
+def comparar_medicoes(medicao_inicial, medicao_final):
+    """Compara duas medições e calcula as alterações entre elas.
+
+    Devolve:
+    - A percentagem de células cujo nível de risco mudou.
+    - As três células com maior aumento de valor.
+
+    As células -1 são ignoradas.
+    """
+
+    # Verificar se as duas matrizes têm o mesmo número de linhas.
+    if len(medicao_inicial) != len(medicao_final):
+        raise ValueError("As matrizes têm dimensões diferentes.")
+
+    # Verificar se cada linha tem o mesmo número de colunas.
+    for i in range(len(medicao_inicial)):
+        if len(medicao_inicial[i]) != len(medicao_final[i]):
+            raise ValueError("As matrizes têm dimensões diferentes.")
+
+    # Contadores para calcular a percentagem de alterações.
+    total_celulas = 0
+    celulas_alteradas = 0
+
+    # Lista que guarda os aumentos de cada célula.
+    aumentos = []
+
+    # Percorrer todas as células das matrizes.
+    for i in range(len(medicao_inicial)):
+        for j in range(len(medicao_inicial[i])):
+
+            valor_inicial = medicao_inicial[i][j]
+            valor_final = medicao_final[i][j]
+
+            # Ignorar células não combustíveis em qualquer medição.
+            if valor_inicial == -1 or valor_final == -1:
+                continue
+
+            # Esta célula pode ser considerada na comparação.
+            total_celulas += 1
+
+            # Determinar o nível de risco inicial.
+            if valor_inicial <= 19:
+                nivel_inicial = "L"
+            elif valor_inicial <= 39:
+                nivel_inicial = "M"
+            elif valor_inicial <= 59:
+                nivel_inicial = "H"
+            elif valor_inicial <= 79:
+                nivel_inicial = "V"
+            else:
+                nivel_inicial = "X"
+
+            # Determinar o nível de risco final.
+            if valor_final <= 19:
+                nivel_final = "L"
+            elif valor_final <= 39:
+                nivel_final = "M"
+            elif valor_final <= 59:
+                nivel_final = "H"
+            elif valor_final <= 79:
+                nivel_final = "V"
+            else:
+                nivel_final = "X"
+
+            # Contar a célula se o nível de risco mudou.
+            if nivel_inicial != nivel_final:
+                celulas_alteradas += 1
+
+            # Calcular o aumento entre os dois valores.
+            aumento = valor_final - valor_inicial
+
+            # Guardar apenas os aumentos positivos.
+            if aumento > 0:
+                aumentos.append((i, j, aumento))
+
+    # Calcular a percentagem de células que mudaram de nível.
+    if total_celulas == 0:
+        percentagem = 0.0
+    else:
+        percentagem = round(
+            celulas_alteradas / total_celulas * 100, 2
+        )
+
+    # Ordenar os aumentos:
+    # primeiro o maior aumento;
+    # em caso de empate, a primeira posição por linhas.
+    aumentos.sort(key=lambda elemento: (
+        -elemento[2], elemento[0], elemento[1]
+    ))
+
+    # Selecionar os três maiores aumentos.
+    tres_maiores = aumentos[:3]
+
+    # Devolver os resultados.
+    return {
+        "percentagem_alteracao": percentagem,
+        "maiores_aumentos": tres_maiores
+    }
+
