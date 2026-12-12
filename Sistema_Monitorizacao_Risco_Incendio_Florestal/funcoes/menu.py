@@ -24,7 +24,8 @@ from funcoes.matriz import (
 from funcoes.estatisticas import calcular_estatisticas
 
 # Tarefa 6: identificar candidatas a faixas de contenção.
-from funcoes.faixas import firebreak_candidates
+# Tarefa 14: distribuir as equipas de combate.
+from funcoes.faixas import firebreak_candidates, equipas_combate
 
 # Tarefas 7 e 12: análises espaciais e agrupamentos.
 from funcoes.analise import torre_vigilancia, encontrar_grupos
@@ -527,19 +528,25 @@ def executar_menu(estado):
                     estado["matriz"],
                     estatisticas
                 )
-                
+
             except (OSError, ValueError) as erro:
 
                 # Apresentar uma mensagem caso ocorra algum erro.
                 print("\nErro ao criar o relatório:", erro)
 
 
-        # OPÇÃO 14 - Equipas de combate a incêndios.
+        # OPÇÃO 14 - Tarefa 14: Equipas de combate.
         elif opcao == 14:
 
-            print(
-                "\nA tarefa 14 ainda não está integrada no menu."
-            )
+            # Verificar se já foi carregada uma matriz.
+            if estado["matriz"] is None:
+                print("É necessário carregar primeiro um ficheiro.")
+                continue
+
+            print("\n===== Equipas de combate =====")
+
+            # Executar a função da tarefa 14.
+            equipas_combate(estado["matriz"])
 
         # OPÇÃO 15 - Percurso de travessia mais seguro.
         elif opcao == 15:
