@@ -1,10 +1,75 @@
 """Algoritmos de percurso (tarefas extra 11 e 15)."""
+from collections import deque
+
 from funcoes.auxiliares import DIRECOES
+from funcoes.matriz import classificar_valor
 
 def percurso_evacuacao(matriz, aldeia):
-    """Percurso mais curto por células L/M até à fronteira (tarefa 11)."""
-    # TODO: movimento N/E/S/W; devolver posições e número de passos.
-    
+    """Devolve ``(rota, passos)`` até à fronteira ou ``None`` se impossível.
+
+    A rota contém tuplos (linha, coluna), desde a aldeia até ao destino.
+    Em destinos equidistantes, escolhe a coordenada menor por ordem de linhas.
+    """
+    if not matriz or not matriz[0]:
+        return None
+
+    linhas = len(matriz)
+    colunas = len(matriz[0])
+    if any(len(linha) != colunas for linha in matriz):
+        return None
+    if (not isinstance(aldeia, tuple) or len(aldeia) != 2
+            or not all(isinstance(valor, int) for valor in aldeia)):
+        return None
+
+    linha_inicial, coluna_inicial = aldeia
+    if not (0 <= linha_inicial < linhas and 0 <= coluna_inicial < colunas):
+        return None
+    if classificar_valor(matriz[linha_inicial][coluna_inicial]) not in ("L", "M"):
+        return None
+
+    fila = deque([aldeia])
+    visitadas = {aldeia}
+    predecessores = {aldeia: None}
+    distancias = {aldeia: 0}
+
+    while fila:
+        linha, coluna = fila.popleft()
+        for direcao in DIRECOES.values():
+            nova_linha = linha + direcao[0]
+            nova_coluna = coluna + direcao[1]
+            posicao = (nova_linha, nova_coluna)
+            if not (0 <= nova_linha < linhas and 0 <= nova_coluna < colunas):
+                continue
+            if posicao in visitadas:
+                continue
+            if classificar_valor(matriz[nova_linha][nova_coluna]) not in ("L", "M"):
+                continue
+            visitadas.add(posicao)
+            predecessores[posicao] = (linha, coluna)
+            distancias[posicao] = distancias[(linha, coluna)] + 1
+            fila.append(posicao)
+
+    fronteiras = [posicao for posicao in visitadas
+                  if posicao[0] == 0 or posicao[0] == linhas - 1
+                  or posicao[1] == 0 or posicao[1] == colunas - 1]
+    if not fronteiras:
+        return None
+
+    # A pesquisa completa recolhe todos os destinos alcançáveis; o mínimo
+    # explicita o desempate por coordenadas, independentemente da ordem BFS.
+    destino = min(fronteiras, key=lambda posicao: (distancias[posicao], posicao))
+    rota = []
+    atual = destino
+    while atual is not None:
+        rota.append(atual)
+        atual = predecessores[atual]
+    rota.reverse()
+    return rota, len(rota) - 1
+
+
+def encontrar_rota_evacuacao(matriz, aldeia):
+    """Nome alternativo explícito para a função da Tarefa 11."""
+    return percurso_evacuacao(matriz, aldeia)
 
 #Tarefa 15
 def lim_movimentos(matriz, limite):
