@@ -75,10 +75,6 @@ def propagar_um_passo(matriz, a_arder, vento):
 
     return incendio_inicio + novas_ignicoes
 
-
-
-
-
 # TAREFA 16 - TESTE DE FAIXA DE CONTENÇÃO
 def testar_faixa(matriz, faixa, ignicao, aldeia, vento):
     """

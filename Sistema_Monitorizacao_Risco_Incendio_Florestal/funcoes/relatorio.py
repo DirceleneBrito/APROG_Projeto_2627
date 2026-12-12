@@ -54,7 +54,7 @@ def escrever_relatorio(nome_ficheiro, regiao, data, hora, matriz, estatisticas):
 
     matrizNovaSimbologiaLayout = "\n".join(matrizNovaSimbologia)  # juntar as linhas de uma matriz (lista de listas) com uma mudança de linha
 
-    # Criar a função do Victor novamente, mas modificada
+    # Criar a função do Victor novamente, mas modificada (eu estou a criar esta funçao denovo pq a funçao do vitor nao tem return aonde posso armazenar a matriz dentro de uma variavel. A funcao dele tem um print que apenas representa a funçao na consola. E tambem a funcao dele cria uma matriz sem estar no formato: listas dentro de uma lista)
     # (esta função vai mostrar a matriz onde os valores -1 são "--"):
 
     matriz_victor_modified = []
@@ -64,7 +64,7 @@ def escrever_relatorio(nome_ficheiro, regiao, data, hora, matriz, estatisticas):
 
         for valor in linha:
             valorModificado = texto_cel(valor)
-            nova_linha.append(f"{valorModificado:>2}")
+            nova_linha.append(f"{valorModificado:>2}") #"f{valorModificado:>2}" adiciona o valor à nova linha da matriz, transformando-o numa string e alinhando-o à direita com uma largura mínima de 2 caracteres
 
         matriz_victor_modified.append(" ".join(nova_linha))
 
