@@ -24,7 +24,7 @@ from funcoes.matriz import (
 from funcoes.estatisticas import calcular_estatisticas
 
 # Tarefa 6: identificar candidatas a faixas de contenção.
-from funcoes.faixas import firebreak_candidates
+from funcoes.faixas import firebreak_candidates, equipas_combate
 
 # Tarefas 7 e 12: análises espaciais e agrupamentos.
 from funcoes.analise import torre_vigilancia, encontrar_grupos
