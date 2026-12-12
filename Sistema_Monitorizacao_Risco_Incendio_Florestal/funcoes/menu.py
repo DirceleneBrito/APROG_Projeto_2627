@@ -527,13 +527,7 @@ def executar_menu(estado):
                     estado["matriz"],
                     estatisticas
                 )
-
-                # Informar que o relatório foi criado.
-                print(
-                    f"\nRelatório criado com sucesso: "
-                    f"{caminho_relatorio}"
-                )
-
+                
             except (OSError, ValueError) as erro:
 
                 # Apresentar uma mensagem caso ocorra algum erro.
