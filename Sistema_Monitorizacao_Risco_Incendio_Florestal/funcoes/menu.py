@@ -29,11 +29,15 @@ from funcoes.faixas import firebreak_candidates
 # Tarefas 7 e 12: análises espaciais e agrupamentos.
 from funcoes.analise import torre_vigilancia, encontrar_grupos
 
-# Tarefa 8 e 16: propagar o incêndio durante um passo e teste de faixa de contenção.
+# Tarefas 8, 9 e 16: propagação e simulação do incêndio.
 from funcoes.incendio import (
     propagar_um_passo,
+    simular_incendio,
     testar_faixa
 )
+
+# Tarefa 13: gerar relatório num ficheiro.
+from funcoes.relatorio import escrever_relatorio
 
 def mostrar_menu():
     """Apresenta todas as opções do programa."""
@@ -91,37 +95,53 @@ def executar_menu(estado):
 
             print("\nPrograma terminado.")
 
+       
+        
         # OPÇÃO 1 - Tarefa 1: Carregar ficheiro.
         elif opcao == 1:
 
             # Obter a pasta principal do projeto.
             pasta_projeto = Path(__file__).resolve().parents[1]
 
-            # Localizar o ficheiro Valbom.txt.
-            ficheiro = pasta_projeto / "dados" / "Valbom.txt"
+            # Pedir ao utilizador o nome do ficheiro.
+            nome_ficheiro = input(
+                "\nIntroduza o nome do ficheiro: "
+            ).strip()
 
-            # Verificar se o ficheiro existe.
-            if ficheiro.is_file():
-
-                # Carregar os dados do ficheiro.
-                resultado = Load(str(ficheiro))
-
-                if resultado is not None:
-
-                    # Guardar os dados no estado.
-                    estado["regiao"] = resultado[0]
-                    estado["data"] = resultado[1]
-                    estado["hora"] = resultado[2]
-                    estado["matriz"] = resultado[3]
-
-                    # Reiniciar o estado do incêndio quando
-                    # uma nova matriz é carregada.
-                    estado["a_arder"] = []
-
-                    print("\nFicheiro carregado com sucesso.")
+            # Verificar se o utilizador introduziu um nome.
+            if not nome_ficheiro:
+                print("Erro: nenhum ficheiro indicado. Nada foi carregado.")
 
             else:
-                print("\nNão foi possível localizar Valbom.txt.")
+
+                # Localizar o ficheiro na pasta dados.
+                ficheiro = pasta_projeto / "dados" / nome_ficheiro
+
+                # Verificar se o ficheiro existe.
+                if ficheiro.is_file():
+
+                    # Tentar carregar e validar o ficheiro.
+                    resultado = Load(str(ficheiro))
+
+                    # Só atualizar o estado se o ficheiro for válido.
+                    if resultado is not None:
+
+                        # Guardar os dados do ficheiro carregado.
+                        estado["regiao"] = resultado[0]
+                        estado["data"] = resultado[1]
+                        estado["hora"] = resultado[2]
+                        estado["matriz"] = resultado[3]
+
+                        # Reiniciar o estado do incêndio. # Limpar os dados do incêndio da matriz anterior.
+                        estado["a_arder"] = []
+
+                else:
+                    # Informar que o ficheiro não foi encontrado.
+                    print(
+                        "Erro: ficheiro não encontrado. Nada foi carregado."
+                    )
+
+
 
         # OPÇÃO 2 - Tarefa 2: Mostrar matriz.
         elif opcao == 2:
@@ -327,7 +347,7 @@ def executar_menu(estado):
                 # Criar a matriz com os símbolos dos níveis de risco.
                 mapa = criar_mapa_risco(estado["matriz"])
 
-                print("\nEstado após a propagação:")
+                print(f"\nEstado após 1 passo (ignição ({linha}, {coluna}), vento de {vento}):")
 
                 # Percorrer todas as linhas do mapa.
                 for i in range(len(mapa)):
@@ -353,18 +373,51 @@ def executar_menu(estado):
                 print("Erro:", erro)
 
 
-        # OPÇÃO 9 - Tarefa 9: Simulação completa.
+        
+        # OPÇÃO 9 - Tarefa 9: Simulação completa do incêndio.
         elif opcao == 9:
 
+            # Verificar se já foi carregada uma matriz.
             if estado["matriz"] is None:
                 print("É necessário carregar primeiro um ficheiro.")
                 continue
 
-            # A função simular_incendio ainda está por implementar.
-            print(
-                "\nA simulação completa ainda aguarda "
-                "a implementação da função."
-            )
+            print("\n===== Simulação completa do incêndio =====")
+
+            try:
+                # Solicitar a linha da célula de ignição.
+                linha = int(
+                    input("Introduza a linha da ignição: ")
+                )
+
+                # Solicitar a coluna da célula de ignição.
+                coluna = int(
+                    input("Introduza a coluna da ignição: ")
+                )
+
+                # Guardar as coordenadas da ignição.
+                ignicao = (linha, coluna)
+
+                # Solicitar a direção do vento.
+                vento = input(
+                    "Introduza a direção do vento (N, S, E ou W): "
+                )
+
+                # Executar a simulação completa.
+                resultado = simular_incendio(
+                    estado["matriz"],
+                    ignicao,
+                    vento
+                )
+
+                # Apresentar o resultado da simulação.
+                print("\n" + resultado)
+
+            except ValueError as erro:
+
+                # Apresentar uma mensagem caso exista algum erro.
+                print("\nErro:", erro)
+
 
         # OPÇÃO 10 - Tarefa 10: Evolução ao longo de vários dias.
         # Esta tarefa não necessita de uma matriz previamente carregada.
@@ -432,12 +485,60 @@ def executar_menu(estado):
             else:
                 print("Não foram encontrados grupos para este nível.")
 
-        # OPÇÃO 13 - Ficheiro de relatório.
+        
+        # OPÇÃO 13 - Tarefa 13: Gerar ficheiro de relatório.
         elif opcao == 13:
 
-            print(
-                "\nA tarefa 13 ainda não está integrada no menu."
-            )
+            # Verificar se já foi carregada uma matriz.
+            if estado["matriz"] is None:
+                print("É necessário carregar primeiro um ficheiro.")
+                continue
+
+            print("\n===== Geração do relatório =====")
+
+            # Solicitar o nome do ficheiro onde será guardado o relatório.
+            nome_ficheiro = input(
+                "Introduza o nome do ficheiro do relatório: "
+            ).strip()
+
+            # Verificar se o utilizador introduziu um nome.
+            if not nome_ficheiro:
+                print("Erro: nome do ficheiro não indicado.")
+                continue
+
+            # Obter a pasta principal do projeto.
+            pasta_projeto = Path(__file__).resolve().parents[1]
+
+            # Definir o caminho completo do relatório.
+            caminho_relatorio = pasta_projeto / nome_ficheiro
+
+            try:
+                # Calcular as estatísticas da matriz atual.
+                estatisticas = calcular_estatisticas(
+                    estado["matriz"]
+                )
+
+                # Gerar e guardar o relatório no ficheiro indicado.
+                escrever_relatorio(
+                    str(caminho_relatorio),
+                    estado["regiao"],
+                    estado["data"],
+                    estado["hora"],
+                    estado["matriz"],
+                    estatisticas
+                )
+
+                # Informar que o relatório foi criado.
+                print(
+                    f"\nRelatório criado com sucesso: "
+                    f"{caminho_relatorio}"
+                )
+
+            except (OSError, ValueError) as erro:
+
+                # Apresentar uma mensagem caso ocorra algum erro.
+                print("\nErro ao criar o relatório:", erro)
+
 
         # OPÇÃO 14 - Equipas de combate a incêndios.
         elif opcao == 14:

@@ -11,100 +11,138 @@ from funcoes.estatisticas import comparar_medicoes
 
 
 def Load(filename):
+    """
+    Carrega os dados de um ficheiro de monitorização.
 
-    # Tento abrir o ficheiro indicado só para leitura ("r")
+    Se o ficheiro for válido, devolve:
+    região, data, hora e matriz.
+
+    Se existir algum erro, apresenta a mensagem correspondente
+    e devolve None, sem carregar dados parcialmente.
+    """
+
+    # Tentar abrir o ficheiro para leitura.
     try:
-        f = open(filename, "r")
+        with open(filename, "r", encoding="utf-8") as f:
 
-    # Leio todas as linhas do ficheiro e guardo-as numa lista chamada lines
-        lines = f.readlines()
-
-    # Fecho o ficheiro depois de terminar a leitura
-        f.close()
+            # Ler todas as linhas do ficheiro.
+            lines = f.readlines()
 
     except FileNotFoundError:
-        # Apresento uma mensagem se o ficheiro não existir
-        print("Erro: ficheiro não encontrado.")
+        # Informar que o ficheiro não existe.
+        print("Erro: ficheiro não encontrado. Nada foi carregado.")
         return None
-    
-    # Verifico se o ficheiro tem pelo menos o cabeçalho e as dimensões
+
+    except OSError:
+        # Informar que ocorreu um problema ao abrir o ficheiro.
+        print("Erro: não foi possível abrir o ficheiro. Nada foi carregado.")
+        return None
+
+    # Verificar se o ficheiro contém pelo menos o cabeçalho
+    # e a linha com as dimensões da matriz.
     if len(lines) < 2:
-        print("Erro: ficheiro incompleto.")
+        print("Erro: ficheiro incompleto. Nada foi carregado.")
         return None
 
-    # Retiro o \n do cabeçalho e guardo o texto limpo
-    first_line = lines[0].strip()
+    # Retirar espaços e mudanças de linha do cabeçalho.
+    primeira_linha = lines[0].strip()
 
-    # Separo a região, a data e a hora através dos pontos e vírgulas
-    header = first_line.split(";")
+    # Separar a região, a data e a hora.
+    cabecalho = primeira_linha.split(";")
 
-    # Verifico se o cabeçalho tem três elementos
-    if len(header) != 3:
-        print("Erro: cabeçalho inválido.")
+    # Verificar se o cabeçalho tem exatamente três elementos.
+    if len(cabecalho) != 3:
+        print("Erro: cabeçalho inválido. Nada foi carregado.")
         return None
 
-    # Guardo a região, a data e a hora
-    region = header[0].strip()
-    date = header[1].strip()
-    time = header[2].strip()
+    # Guardar a região, a data e a hora.
+    regiao = cabecalho[0].strip()
+    data = cabecalho[1].strip()
+    hora = cabecalho[2].strip()
 
-    # Separo as dimensões indicadas na segunda linha
-    dims = lines[1].split()
-
-    # Verifico se existem exatamente duas dimensões inteiras
-    if len(dims) != 2 or not all(value.isdigit() for value in dims):
-        print("Erro: dimensões inválidas.")
+    # Verificar se a data e a hora têm o formato correto.
+    try:
+        datetime.strptime(data + " " + hora, "%Y/%m/%d %H:%M")
+    except ValueError:
+        print("Erro: data ou hora inválida. Nada foi carregado.")
         return None
 
-    # Converto as dimensões de texto para números inteiros
-    n_rows = int(dims[0])
-    n_columns = int(dims[1])
+    # Separar os valores da linha das dimensões.
+    dimensoes = lines[1].split()
 
-        # Verifico se o número de linhas está entre 0 e 30
-    if n_rows > 30:
-        print("Erro: o número de linhas excede o máximo permitido (30).")
+    # Verificar se existem exatamente duas dimensões inteiras.
+    if len(dimensoes) != 2 or not all(valor.isdigit() for valor in dimensoes):
+        print("Erro: dimensões inválidas. Nada foi carregado.")
         return None
 
-    # Verifico se o número de linhas de dados corresponde ao indicado
-    if len(lines[2:]) != n_rows:
-        print("Erro: número de linhas incorreto.")
+    # Converter as dimensões para números inteiros.
+    numero_linhas = int(dimensoes[0])
+    numero_colunas = int(dimensoes[1])
+
+    # Verificar se o número de linhas respeita o limite permitido.
+    if numero_linhas > 30:
+        print("Erro: número de linhas superior a 30. Nada foi carregado.")
         return None
 
-    # Crio uma matriz vazia para guardar os dados
-    matrix = []
+    # Verificar se o número de linhas de dados corresponde
+    # ao número indicado nas dimensões.
+    if len(lines[2:]) != numero_linhas:
+        print("Erro: número de linhas incorreto. Nada foi carregado.")
+        return None
 
-    # Percorro todas as linhas do ficheiro a partir da terceira linha
-    for line in lines[2:]:
+    # Criar uma matriz vazia para guardar os dados.
+    matriz = []
 
-        # Separo os valores de cada linha através dos espaços
-        row = line.split()
+    # Percorrer as linhas da matriz.
+    for indice, linha in enumerate(lines[2:], start=2):
 
-        # Verifico se a quantidade de valores corresponde ao número de colunas
-        if len(row) != n_columns:
-            print("Erro: número de valores incorreto numa linha.")
+        # Separar os valores da linha.
+        valores = linha.split()
+
+        # Verificar se a quantidade de valores corresponde
+        # ao número de colunas indicado.
+        if len(valores) != numero_colunas:
+            print(
+                f"Erro: a linha {indice} tem {len(valores)} "
+                f"valores em vez de {numero_colunas}. "
+                "Nada foi carregado."
+            )
             return None
 
-        # Tento converter todos os valores para números inteiros
+        # Tentar converter os valores para números inteiros.
         try:
-            row = [int(value) for value in row]
+            valores = [int(valor) for valor in valores]
 
         except ValueError:
-            print("Erro: existem valores que não são inteiros.")
+            print(
+                f"Erro: a linha {indice} contém valores não inteiros. "
+                "Nada foi carregado."
+            )
             return None
 
-        # Verifico se todos os valores são -1 ou estão entre 0 e 1000
-        if any(value != -1 and (value < 0 or value > 1000) for value in row):
-            print("Erro: valor fora do intervalo permitido (-1 ou 0 a 1000).")
+        # Verificar se os valores são -1 ou estão entre 0 e 1000.
+        if any(
+            valor != -1 and (valor < 0 or valor > 1000)
+            for valor in valores
+        ):
+            print(
+                f"Erro: valor fora do intervalo permitido na linha "
+                f"{indice}. Nada foi carregado."
+            )
             return None
 
-        # Adiciono a linha à matriz
-        matrix.append(row)
+        # Adicionar a linha validada à matriz.
+        matriz.append(valores)
 
-    # Mostro a informação do ficheiro carregado
-    print(f"Loaded '{region}' ({date} {time}), {n_rows} x {n_columns} cells.")
+    # Apresentar a mensagem de sucesso em português.
+    print(
+        f"Carregado '{regiao}' ({data} {hora}), "
+        f"{numero_linhas} x {numero_colunas} células."
+    )
 
-    # Devolvo o cabeçalho e a matriz
-    return region, date, time, matrix
+    # Devolver todos os dados carregados.
+    return regiao, data, hora, matriz
+
 
 
 def evolucao_varios_dias(caminho_pasta):

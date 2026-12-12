@@ -9,7 +9,7 @@ def pedir_k(matriz):
     try:
         k = int(input("Insira o valor ímpar: "))
     except ValueError:
-        print("El valor tiene que ser un numero")
+        print("O valor tem de ser um número inteiro.")
         return
     #Verifica se k é um número e não é uma letra ou um símbolo.
     max = min(len (matriz), len(matriz[0]))
@@ -18,7 +18,7 @@ def pedir_k(matriz):
         return k
     #Verifica se é ímpar, maior ou igual a 1 e menor ou igual ao máximo.
     else:
-        print (f"Invalid K: it must be odd, at least 1 and at most {max}.")
+        print (f"K inválido: tem de ser um número ímpar, no mínimo 1 e no máximo {max}.")
         return 
 
 def media_janela(matriz, r, c, k):
@@ -73,9 +73,9 @@ def torre_vigilancia (matriz):
     pos, media = localizar_torre(matriz, k)
     #Esta linea recoge el valor de mejor_pos y mejor_media.
     if pos is None:
-        print ("não há local adequado.")
+        print ("Não existe uma localização adequada para a torre de vigilância.")
     else:
-        print(f"Torre de vigia em {pos}")
+        print(f"Torre de vigilância em {pos}")
         print(f"Média da janela: {media:.2f}")
     
 

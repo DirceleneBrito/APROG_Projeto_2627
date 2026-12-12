@@ -1,0 +1,26 @@
+Relatório - Valbom - 2026/07/14 15:30
+
+Matriz:
+12 18 25 -- 67 88 72 80
+ 8 14 33 -- 75 90 78 75
+ 5 11 38 22 81 85 67 68
+ 9 -- -- -- -- 28 -- --
+ 6 13 35 58 62 77 41 19
+ 3  7 21 44 69 83 55 26
+
+Mapa de símbolos (. L, : M, + H, * V, # X, ~ não combustível):
+. . : ~ * # * #
+. . : ~ * # * *
+. . : : # # * *
+. ~ ~ ~ ~ : ~ ~
+. . : + * * + .
+. . : + * # + :
+
+Estatísticas:
+L (Baixo): 30.00%
+M (Moderado): 20.00%
+H (Elevado): 10.00%
+V (Muito elevado): 25.00%
+X (Máximo): 15.00%
+Média das células combustíveis: 44.20
+Valor máximo: 90 em (1, 5)

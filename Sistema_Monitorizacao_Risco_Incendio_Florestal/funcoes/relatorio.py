@@ -1,38 +1,40 @@
 """Geração do relatório em ficheiro (tarefa 13)."""
 
-from funcoes.matriz import texto_cel, criar_mapa_risco, classificar_valor
-from funcoes.estatisticas import calcular_estatisticas
+from funcoes.matriz import texto_cel, criar_mapa_risco
+
 
 def escrever_relatorio(nome_ficheiro, regiao, data, hora, matriz, estatisticas):
     """Escreve cabeçalho, matriz, mapa de símbolos e estatísticas."""
+
     # PLANO:
-    # reutilizar a funçao, mapa simbolo e alterar os simbolos para novos simbolos.
-    # abrir um ficheiro em modo escrita, o nome dele é o parametro nome_ficheiro
+    # reutilizar a função do mapa de símbolos e alterar os símbolos para novos símbolos.
+    # abrir um ficheiro em modo escrita, o nome dele é o parâmetro nome_ficheiro
     # escrever nesse ficheiro:
-    # Report written to 'example_report.txt'
-    # File contents:
-    # Report - parametro_regiao - parametro_data - parametro_hora
-    # (2 line break)
-    # Matrix:
+    # Relatório escrito em 'example_report.txt'
+    # Conteúdo do ficheiro:
+    # Relatório - parâmetro_regiao - parâmetro_data - parâmetro_hora
+    # (2 mudanças de linha)
+    # Matriz:
     # matriz_do_victor
-    # (2 line break)
-    # Symbol map (. L, : M, + H, * V, # H, ~ non-combustile):
-    # symbol_map (variavel)
-    # (2line break)
-    # Statistics:
-    # a informaçao da funçao criada pela dircelene
+    # (2 mudanças de linha)
+    # Mapa de símbolos (. L, : M, + H, * V, # X, ~ não combustível):
+    # mapa_de_simbolos (variável)
+    # (2 mudanças de linha)
+    # Estatísticas:
+    # a informação da função criada pela Dircelene
 
-    mapaDeRisco = criar_mapa_risco(matriz) #criar mapa com os simbolos usando a minha funçao
+    mapaDeRisco = criar_mapa_risco(matriz)  # criar mapa com os símbolos usando a minha função
 
-    #converter os simbolos antigos para os novos simbolos usando if statement e um loop para percorrer a matriz simbolos:
+    # converter os símbolos antigos para os novos símbolos usando if e um ciclo
+    # para percorrer a matriz de símbolos:
 
     matrizNovaSimbologia = []
 
-    for linha in mapaDeRisco: #percorrer linhas do mapa de risco 
+    for linha in mapaDeRisco:  # percorrer linhas do mapa de risco
 
-        linha_Simbologia_Nova = [] #linha com os novos simbolos
+        linha_Simbologia_Nova = []  # linha com os novos símbolos
 
-        for valor in linha: #percorrer o valor de cada linha e converter os valores
+        for valor in linha:  # percorrer o valor de cada linha e converter os valores
             if valor == "L":
                 novo_simbolo = "."
             elif valor == "M":
@@ -41,18 +43,19 @@ def escrever_relatorio(nome_ficheiro, regiao, data, hora, matriz, estatisticas):
                 novo_simbolo = "+"
             elif valor == "V":
                 novo_simbolo = "*"
-            elif valor == "H":
+            elif valor == "X":
                 novo_simbolo = "#"
-            elif valor == -1:
+            elif valor == ".":
                 novo_simbolo = "~"
 
-            linha_Simbologia_Nova.append(novo_simbolo) # adicionar o novo simbolo à linha
+            linha_Simbologia_Nova.append(novo_simbolo)  # adicionar o novo símbolo à linha
 
-        matrizNovaSimbologia.append(" ".join(linha_Simbologia_Nova)) # junta todos os valores da lista com um espaço e torna a lista numa string
+        matrizNovaSimbologia.append(" ".join(linha_Simbologia_Nova))  # juntar todos os valores da lista com um espaço e transformar a lista numa string
 
-    matrizNovaSimbologiaLayout = "\n".join(matrizNovaSimbologia) # juntar as linhas duma matriz (lista de listas) com um linebreak, essa lista agora torna-se numa string tambem
+    matrizNovaSimbologiaLayout = "\n".join(matrizNovaSimbologia)  # juntar as linhas de uma matriz (lista de listas) com uma mudança de linha
 
-    # Criar a funçao do victor denovo so que modificada (esta funçao vai mostrar a matriz aonde os valroes -1 sao "--"):
+    # Criar a função do Victor novamente, mas modificada
+    # (esta função vai mostrar a matriz onde os valores -1 são "--"):
 
     matriz_victor_modified = []
 
@@ -61,33 +64,33 @@ def escrever_relatorio(nome_ficheiro, regiao, data, hora, matriz, estatisticas):
 
         for valor in linha:
             valorModificado = texto_cel(valor)
-            nova_linha.append(valorModificado)
+            nova_linha.append(f"{valorModificado:>2}")
 
         matriz_victor_modified.append(" ".join(nova_linha))
 
     matrizVictorLayoutFinal = "\n".join(matriz_victor_modified)
 
-    nome_do_ficheiro = nome_ficheiro # o nome do ficheiro tem de ser uma string obrigatoriamente entao nem leva str
+    nome_do_ficheiro = nome_ficheiro  # o nome do ficheiro tem de ser uma string obrigatoriamente
 
-    informacao_user_regiao = str(regiao) # informacao regiao, armazenado nessa variavel como tipo string
+    informacao_user_regiao = str(regiao)  # informação da região, armazenada nessa variável como tipo string
 
-    informacao_user_data = str(data) # informacao data, tipo string
+    informacao_user_data = str(data)  # informação da data, tipo string
 
-    informacao_user_hora = str(hora) # informacao hora, tipo string
+    informacao_user_hora = str(hora)  # informação da hora, tipo string
 
-    informacao_user_estatisticas = dict(estatisticas) # informacao de estatistica, o return da funçao da dircelene é um dicionario logo essa variavel assume o tipo dict
+    informacao_user_estatisticas = dict(estatisticas)  # informação estatística, o retorno da função da Dircelene é um dicionário
 
-    # O layout da informacao da funçao estatistica tem de estar assim:
-    # L (Low): 30.00% 
-    # M (Moderate): 20.00% 
-    # H (High): 10.00% 
-    # V (Very high): 25.00% 
-    # X (Maximum): 15.00% 
-    # Average of combustible cells: 44.20 
-    # Maximum value: 90 at (1, 5) 
-    #como no lugar da estatisticas vai estar o return da funçao estatistica, sendo o return um dicionario
-    #vamos ter que percorrer as "keys" desse dicionario e pegar no valor, armazena-lo dentro duma variavel
-    #e no final adicionar os varios valores de cada key dentro de uma lista
+    # O formato da informação da função estatística tem de estar assim:
+    # L (Baixo): 30.00%
+    # M (Moderado): 20.00%
+    # H (Elevado): 10.00%
+    # V (Muito elevado): 25.00%
+    # X (Máximo): 15.00%
+    # Média das células combustíveis: 44.20
+    # Valor máximo: 90 em (1, 5)
+    # Como no lugar das estatísticas vai estar o retorno da função estatística,
+    # sendo o retorno um dicionário, vamos percorrer as chaves desse dicionário
+    # e obter os valores, armazenando-os dentro de uma lista.
 
     listaDeValoresEstatisticos = []
 
@@ -95,20 +98,22 @@ def escrever_relatorio(nome_ficheiro, regiao, data, hora, matriz, estatisticas):
         valorEstatistico = informacao_user_estatisticas[key]
         listaDeValoresEstatisticos.append(valorEstatistico)
 
-    # obtenho: percentagens, media, valor maximo e posicao maximo
-    #listaDeVal...[0] -> percentagens dos varios niveis, preciso de pegar no valor de cada nivel
-    #listaDeVal...[1] -> media
-    #listaDeVal...[2] -> valor maximo
-    #listaDeVal...[3] -> posicao maximo
-    #Isso acontece pq o return da funçao da dircelene devolve uma biblioteca aonde essa é a ordem definida dos valores:
-    #primeiro percentagens, depois media, em seguida valor maximo e no fim posicao maximo.
+    # obtenho: percentagens, média, valor máximo e posição do máximo
+    # listaDeValoresEstatisticos[0] -> percentagens dos vários níveis
+    # listaDeValoresEstatisticos[1] -> média
+    # listaDeValoresEstatisticos[2] -> valor máximo
+    # listaDeValoresEstatisticos[3] -> posição do máximo
+    # Isto acontece porque o retorno da função da Dircelene devolve um dicionário
+    # onde esta é a ordem definida dos valores:
+    # primeiro percentagens, depois média, em seguida valor máximo e no fim posição do máximo.
 
     media = listaDeValoresEstatisticos[1]
     valor_maximo = listaDeValoresEstatisticos[2]
     posicao_maixmo = listaDeValoresEstatisticos[3]
 
-    #o valor que se situa em listaDeVal...[0] vai ser do tipo dicionario, aonde as keys sao os niveis e os value sao as percentagens para cada key
-    #para obtermos as percentagens vamos ter que mais uma vez desmontar o dicionario
+    # O valor que se situa em listaDeValoresEstatisticos[0] vai ser do tipo dicionário,
+    # onde as chaves são os níveis e os valores são as percentagens para cada nível.
+    # Para obtermos as percentagens vamos ter que, mais uma vez, percorrer o dicionário.
 
     percentagensDicionario = listaDeValoresEstatisticos[0]
 
@@ -118,10 +123,12 @@ def escrever_relatorio(nome_ficheiro, regiao, data, hora, matriz, estatisticas):
         percentagem = percentagensDicionario[chave]
         listaDePercentagens.append(percentagem)
 
-    #A lista de percentagem esta com esta com ordem crescente, ou seja, começa da percentagem de menor nivel ate maior
-    #isto acontece porque a ordem da chave(nivel)/valor(percentagem) foi definido pela dircelene
-    #com isso temos:
-    #listaDePercentagens[0] -> L %
+    # A lista de percentagens está por ordem crescente dos níveis,
+    # ou seja, começa da percentagem do nível mais baixo até ao mais elevado.
+    # Isto acontece porque a ordem das chaves (nível) e dos valores (percentagem)
+    # foi definida pela Dircelene.
+    # Com isso temos:
+    # listaDePercentagens[0] -> L %
     #                   [1] -> M %
     #                   [2] -> H %
     #                   [3] -> V %
@@ -133,9 +140,30 @@ def escrever_relatorio(nome_ficheiro, regiao, data, hora, matriz, estatisticas):
     percVeryHigh = listaDePercentagens[3]
     percExtreme = listaDePercentagens[4]
 
-    # agora é so criar o ficheiro escrevendo a informaçao dada nos parametros + as variaveis que contem outras informaçoes
+    # agora é só criar o ficheiro escrevendo a informação dada nos parâmetros
+    # mais as variáveis que contêm outras informações
 
-    with open(nome_do_ficheiro, "w") as file:
-        file.write(f"Report written to {nome_do_ficheiro}\nFile contents:\nReport - {informacao_user_regiao} - {informacao_user_data} {informacao_user_hora}\n\nMatrix:\n{matrizVictorLayoutFinal}\n\nSymbol map (. L, : M, + H, * V, # H, ~ non-combustile):\n{matrizNovaSimbologiaLayout}\n\nStatistics:\nL (Low): {percLow:.2f}%\nM (Moderate): {percMed:.2f}%\nH (High): {percHigh:.2f}%\nV (Very high): {percVeryHigh:.2f}%\nX (Maximum): {percExtreme:.2f}%\nAverage of combustible cells: {media:.2f}\nMaximum value: {valor_maximo} at {posicao_maixmo}")
+    with open(nome_do_ficheiro, "w", encoding="utf-8") as file:
 
-    return file
+        file.write(
+            f"Relatório - {informacao_user_regiao} - "
+            f"{informacao_user_data} {informacao_user_hora}\n\n"
+
+            f"Matriz:\n"
+            f"{matrizVictorLayoutFinal}\n\n"
+
+            f"Mapa de símbolos (. L, : M, + H, * V, # X, ~ não combustível):\n"
+            f"{matrizNovaSimbologiaLayout}\n\n"
+
+            f"Estatísticas:\n"
+            f"L (Baixo): {percLow:.2f}%\n"
+            f"M (Moderado): {percMed:.2f}%\n"
+            f"H (Elevado): {percHigh:.2f}%\n"
+            f"V (Muito elevado): {percVeryHigh:.2f}%\n"
+            f"X (Máximo): {percExtreme:.2f}%\n"
+            f"Média das células combustíveis: {media:.2f}\n"
+            f"Valor máximo: {valor_maximo} em {posicao_maixmo}"
+        )
+
+    print(f"Relatório escrito em '{nome_do_ficheiro}'.")
+    return nome_do_ficheiro
