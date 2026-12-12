@@ -7,7 +7,7 @@ from funcoes.matriz import criar_mapa_risco
 def pedir_k(matriz):
     """Esta função verifica se o valor k está correto"""
     try:
-        k = int(input("Inserte el valor impar: "))
+        k = int(input("Insira o valor ímpar: "))
     except ValueError:
         print("El valor tiene que ser un numero")
         return
@@ -73,10 +73,10 @@ def torre_vigilancia (matriz):
     pos, media = localizar_torre(matriz, k)
     #Esta linea recoge el valor de mejor_pos y mejor_media.
     if pos is None:
-        print ("No suitable location.")
+        print ("não há local adequado.")
     else:
-        print(f"Watchtower at {pos}")
-        print(f"Average of the window: {media:.2f}")
+        print(f"Torre de vigia em {pos}")
+        print(f"Média da janela: {media:.2f}")
     
 
 

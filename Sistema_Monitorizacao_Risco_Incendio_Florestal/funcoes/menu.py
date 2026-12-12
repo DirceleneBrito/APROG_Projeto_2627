@@ -29,9 +29,11 @@ from funcoes.faixas import firebreak_candidates
 # Tarefas 7 e 12: análises espaciais e agrupamentos.
 from funcoes.analise import torre_vigilancia, encontrar_grupos
 
-# Tarefa 8: propagar o incêndio durante um passo.
-from funcoes.incendio import propagar_um_passo
-
+# Tarefa 8 e 16: propagar o incêndio durante um passo e teste de faixa de contenção.
+from funcoes.incendio import (
+    propagar_um_passo,
+    testar_faixa
+)
 
 def mostrar_menu():
     """Apresenta todas as opções do programa."""
@@ -451,18 +453,93 @@ def executar_menu(estado):
                 "\nA tarefa 15 ainda não está integrada no menu."
             )
 
+       
         # OPÇÃO 16 - Tarefa 16: Teste de faixa de contenção.
         elif opcao == 16:
 
+            # Verificar se já foi carregada uma matriz.
             if estado["matriz"] is None:
                 print("É necessário carregar primeiro um ficheiro.")
                 continue
 
-            # A função testar_faixa ainda está por implementar.
-            print(
-                "\nO teste de faixa de contenção "
-                "ainda aguarda implementação."
-            )
+            print("\n===== Teste de faixa de contenção =====")
+
+            try:
+                # Solicitar a linha ou coluna que será convertida.
+                entrada_faixa = input(
+                    "Introduza a faixa (R número ou C número): "
+                ).strip().upper()
+
+                # Separar o tipo de faixa e o respetivo índice.
+                partes = entrada_faixa.split()
+
+                if len(partes) != 2:
+                    raise ValueError(
+                        "Formato inválido. Utilize, por exemplo, R 3 ou C 2."
+                    )
+
+                tipo_faixa = partes[0]
+                indice_faixa = int(partes[1])
+
+                # Guardar a faixa num tuplo.
+                faixa = (tipo_faixa, indice_faixa)
+
+                # Solicitar a posição da célula de ignição.
+                linha_ignicao = int(
+                    input("Introduza a linha da ignição: ")
+                )
+
+                coluna_ignicao = int(
+                    input("Introduza a coluna da ignição: ")
+                )
+
+                ignicao = (linha_ignicao, coluna_ignicao)
+
+                # Solicitar a posição da aldeia.
+                linha_aldeia = int(
+                    input("Introduza a linha da aldeia: ")
+                )
+
+                coluna_aldeia = int(
+                    input("Introduza a coluna da aldeia: ")
+                )
+
+                aldeia = (linha_aldeia, coluna_aldeia)
+
+                # Solicitar a direção do vento.
+                vento = input(
+                    "Introduza a direção do vento (N, S, E ou W): "
+                ).strip().upper()
+
+                # Executar o teste da faixa de contenção.
+                resultado = testar_faixa(
+                    estado["matriz"],
+                    faixa,
+                    ignicao,
+                    aldeia,
+                    vento
+                )
+
+                # Verificar o resultado sem faixa de contenção.
+                if resultado["aldeia_arde_sem"]:
+                    print("\nSem faixa de contenção: a aldeia arde.")
+                else:
+                    print("\nSem faixa de contenção: a aldeia não arde.")
+
+                # Verificar o resultado com faixa de contenção.
+                if resultado["aldeia_arde_com"]:
+                    print("Com faixa de contenção: a aldeia arde.")
+                else:
+                    print("Com faixa de contenção: a aldeia não arde.")
+
+                # Apresentar a conclusão final.
+                print(resultado["conclusao"])
+
+            except ValueError as erro:
+
+                # Apresentar erros de entrada ou de validação.
+                print("\nErro:", erro)
+
 
         # Qualquer outra opção é inválida.
         else:

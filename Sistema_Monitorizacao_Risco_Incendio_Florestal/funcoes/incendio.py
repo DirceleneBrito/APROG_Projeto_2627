@@ -75,3 +75,60 @@ def propagar_um_passo(matriz, a_arder, vento):
 
     return incendio_inicio + novas_ignicoes
 
+
+#Tarefa 9
+def simular_incendio(matriz, ignicao, vento):
+    """Repete passos até o estado deixar de mudar."""
+
+#A logica para calcular o numero desteps é termos 2 listas, uma lista atrasada e uma atualizada.
+#Depois é so compara as duas listas e se a lista atualizada tiver sempre "um passo a frente" da lista atrasada quer dizer que há propagacao de fogo
+#uma vez que a lista atrasada torna-se igual a lista atualizada, quer dizer que deixou de haver propagacao de fogo
+
+    ListaBurnedCellsAtrasada = [ignicao] #lista aonde tem a coordenada (tuple: linha, coluna) da celula de igniçao introduzida pelo user
+
+    contadorDePassos = 0 #isto conta os passos de cada propagacao
+
+    numeroTotalCells = 0 #numero total de celulas combustiveis
+
+# este loop diz o numero total de cells combustiveis, logo ignora todas as nao combustiveis
+    for linha in matriz:
+        for valor in linha:
+            if valor != -1:
+                numeroTotalCells += 1
+
+    #definimos um loop em que executa a tarefa 8 (propagar 1 passo) e vai continuar a executar enquanto houver celulas para ser queimadas
+    while True:
+        ListaAtualizadaEcomparacao = propagar_um_passo(matriz, ListaBurnedCellsAtrasada, vento) #obtem se a lista constituida pela celula ignition (a que começou com o fogo) + as celulas vizinhas que foram queimadas
+
+        if ListaAtualizadaEcomparacao == ListaBurnedCellsAtrasada: #caso ambas sejam iguais, ja nao ha mais propagacao, com isso salta para fora do loop e a simulaçao do fogo acaba
+            break
+
+        contadorDePassos += 1 #com a execuçao da linha a cima do statement if, uma propagacao é simulada entao o step fica mais um e sempre assim
+        ListaBurnedCellsAtrasada = ListaAtualizadaEcomparacao #Atualiza-se a lista que está atrasada e depois no inicio do loop, a lista "ListaAtualizadaEcomparacao" acaba por ser atualizada denovo e depois compara com os dados da iteraçao anterior
+
+    #quando já nao ha mais propagaçao do fogo, saimos do loop e vemos o tamanho da lista, com isso obtemos o numero de burned cells
+    #que acaba por ser quantas tuplos (coordenadas: linha, coluna) a matriz atualizada tem.
+
+    numeroBurnedCells = len(ListaAtualizadaEcomparacao)
+
+    #o numero totalcells e numeroburnedcells vai ser util para o calcula da percentagem de burned cells como pede no enunciado
+
+    #nao é preciso explicar esta linha, conceito de matematica basico
+    percentagem_cells_que_queimaram = (numeroBurnedCells / numeroTotalCells) * 100 #de todas as celulas *COMBUSTIVEIS*, ver quantas foram queimadas e multiplicar por cem para obter uma percentagem
+
+    #nesta linha converti a matriz do user que esta com numeros para a matriz de simbolos, ja q o output do teste da tarefa 9 pede com esse formato
+    matrizTarefa9 = criar_mapa_risco(matriz)
+
+    for tuplo in ListaAtualizadaEcomparacao: #percorrer as coordenadas de todas as cells que queimaram
+        i = tuplo[0] #obter o numero da linha
+        j = tuplo[1] #obter o numero da coluna
+        matrizTarefa9[i][j] = "*" #substituir a cell queimada, situada na linha i, coluna j por um * como pedido no enunciado
+    
+    return (f"Steps that changed something: {contadorDePassos}\n"f"Combustile cells burned: {percentagem_cells_que_queimaram:.2f}%\n"f"Final map:\n{matrizTarefa9}")
+    
+
+
+def testar_faixa(matriz, faixa, ignicao, aldeia, vento):
+    """Compara simulação original e simulação com faixa (tarefa 16)."""
+    # TODO: usar cópias e validar que faixa não cobre ignição/aldeia.
+    

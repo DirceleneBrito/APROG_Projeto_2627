@@ -53,30 +53,18 @@ def classificar_valor(valor):
 
 def criar_mapa_risco(matriz):
     """Devolve uma nova matriz com os símbolos dos níveis de risco."""
+    linhas_mapa = [] #guarda cada linha, em que os valores ja foram convertidos em simbolos
 
-    # Criar uma lista vazia para guardar o mapa de risco.
-    mapa = []
-
-    # Percorrer todas as linhas da matriz original.
     for linha in matriz:
+        nova_linha = [] #guarda os simbolos de uma linha
 
-        # Criar uma lista vazia para guardar os símbolos da linha.
-        nova_linha = []
+        for valor in linha: #percorre os valores de uma linha
+            simbolo = classificar_valor(valor) #converte cada valor de acordo com as regras definidas no enunciado
+            nova_linha.append(simbolo) #adicionar o simbolo à nova_linha
 
-        # Percorrer todos os valores da linha.
-        for valor in linha:
+        linhas_mapa.append(nova_linha) #adicionar esse linha com simbolos à matriz (linhas_mapa), originando assim uma matriz aonde os valores sao simbolo de risco
 
-            # Classificar o valor e obter o respetivo símbolo.
-            simbolo = classificar_valor(valor)
-
-            # Adicionar o símbolo à nova linha.
-            nova_linha.append(simbolo)
-
-        # Adicionar a linha completa ao mapa de risco.
-        mapa.append(nova_linha)
-
-    # Devolver a matriz de símbolos.
-    return mapa
+    return linhas_mapa
 
 
 # Tarefa 4
