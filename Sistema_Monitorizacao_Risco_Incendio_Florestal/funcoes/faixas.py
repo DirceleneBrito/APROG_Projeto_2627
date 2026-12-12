@@ -1,3 +1,5 @@
+from pathlib import Path
+from funcoes.matriz import mostrar_matriz, criar_mapa_risco
 
 def firebreak_candidates(matriz):
     # Crio duas listas onde uma vai guardar os índices das linhas que têm pelo menos 50% de células não combustíveis e outra para guardar os índices das colunas que cumprem a mesma condição.
@@ -55,23 +57,48 @@ def firebreak_candidates(matriz):
             print("Coluna", j)
 
 #Tarefa14
+def vizinhos_perigosos(matriz, i, j):
+    # Posições dos vizinhos com nível H, V ou X (valor >= 40), dentro da matriz.
+    lista = []
+    for a in range(i - 1, i + 2):
+        for b in range(j - 1, j + 2):
+            if 0 <= a < len(matriz) and 0 <= b < len(matriz[0]) and (a, b) != (i, j) and matriz[a][b] >= 40:
+                lista.append((a, b))
+    return lista
+
+
 def equipas_combate(matriz):
-    # Pergunto ao utilizador quantas equipas existem e converto o texto para número inteiro.
     n = int(input("Número de equipas: "))
 
-    # Crio uma matriz vazia onde vou guardar a cópia da matriz original.
+    # Cópia da matriz, para não alterar a original.
     copia = []
-
-    # Percorro cada linha da matriz original.
     for linha in matriz:
-        # Crio uma linha nova e vazia para guardar os valores copiados.
-        nova_linha = []
+        copia.append(linha[:])
 
-        # Percorro todos os valores da linha atual.
-        for valor in linha:
-            # Copio o valor para a linha nova.
-            nova_linha.append(valor)
+    for equipa in range(1, n + 1):
+        # Procuro a célula combustível com mais vizinhos perigosos.
+        # Só troco se for MAIOR: o empate fica com a mais a norte e a oeste.
+        melhor_pos, melhor_viz = None, []
+        for i in range(len(copia)):
+            for j in range(len(copia[0])):
+                viz = vizinhos_perigosos(copia, i, j)
+                if copia[i][j] != -1 and len(viz) > len(melhor_viz):
+                    melhor_pos, melhor_viz = (i, j), viz
 
-        # Junto a linha copiada à matriz copia.
-        copia.append(nova_linha)
+        # Sem vizinhos perigosos em lado nenhum: não há mais nada a conter.
+        if melhor_pos is None:
+            print("Não é necessário mais contenção")
+            break
 
+        # Faixa de contenção: a célula escolhida e os vizinhos passam a -1.
+        i, j = melhor_pos
+        copia[i][j] = -1
+        for a, b in melhor_viz:
+            copia[a][b] = -1
+        print(f"Equipa {equipa} em ({i}, {j}): {len(melhor_viz) + 1} células contidas")
+
+    # Resultado final.
+    print("\nMatriz final:")
+    mostrar_matriz(copia)
+    print("\nMapa de risco final:")
+    print(criar_mapa_risco(copia))
