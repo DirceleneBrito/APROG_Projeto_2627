@@ -109,4 +109,5 @@ def equipas_combate(matriz):
     print("\nMatriz final:")
     mostrar_matriz(copia)
     print("\nMapa de risco final:")
-    print(criar_mapa_risco(copia))
+    for linha in criar_mapa_risco(copia):
+        print(" ".join(linha))
