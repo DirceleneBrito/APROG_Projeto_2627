@@ -1,7 +1,6 @@
 """Algoritmos de percurso (tarefas extra 11 e 15)."""
 from collections import deque
 
-from funcoes.auxiliares import DIRECOES
 from funcoes.matriz import classificar_valor
 
 def percurso_evacuacao(matriz, aldeia):
@@ -72,6 +71,8 @@ def encontrar_rota_evacuacao(matriz, aldeia):
     return percurso_evacuacao(matriz, aldeia)
 
 #Tarefa 15
+DIRECOES_2 = [(-1, 0), (0, 1), (1, 0), (0, -1)]
+
 def lim_movimentos(matriz, limite):
     """O objetivo desta função é determinar quais as células que podem ser utilizadas."""
     linhas = len(matriz)
@@ -90,7 +91,7 @@ def lim_movimentos(matriz, limite):
         r, c = nova[i]
         i += 1
     #A função destas linhas é verificar continuamente as células até que não reste nenhuma.
-        for dr, dc in DIRECOES:
+        for dr, dc in DIRECOES_2:
             nr = r + dr
             nc = c + dc
             #(nr, nc) é a célula vizinha numa das quatro direções.
