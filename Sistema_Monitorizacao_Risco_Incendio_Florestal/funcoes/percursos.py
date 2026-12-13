@@ -90,7 +90,7 @@ def lim_movimentos(matriz, limite):
         r, c = nova[i]
         i += 1
     #A função destas linhas é verificar continuamente as células até que não reste nenhuma.
-        for dr, dc in DIRECOES:
+        for dr, dc in DIRECOES.values():
             nr = r + dr
             nc = c + dc
             #(nr, nc) é a célula vizinha numa das quatro direções.
@@ -156,5 +156,5 @@ def caminho_mais_seguro(matriz):
     if perigo is None:
         print("Não é possível atravessar.")
         return
-    print(f"Risco mínimo:: {perigo}")
+    print(f"Risco mínimo: {perigo}")
     print("Percurso: " + " -> ".join(f"({r}, {c})" for r, c in percurso))    
