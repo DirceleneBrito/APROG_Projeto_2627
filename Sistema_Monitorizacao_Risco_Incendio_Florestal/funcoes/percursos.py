@@ -1,6 +1,6 @@
 """Algoritmos de percurso (tarefas extra 11 e 15)."""
 from collections import deque
-
+from funcoes.auxiliares import DIRECOES
 from funcoes.matriz import classificar_valor
 
 def percurso_evacuacao(matriz, aldeia):

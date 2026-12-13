@@ -40,8 +40,12 @@ from funcoes.incendio import (
 # Tarefa 13: gerar relatório num ficheiro.
 from funcoes.relatorio import escrever_relatorio
 
+# Tarefa 11: percurso de evacuação mais curto.
 # Tarefa 15: percurso de travessia mais seguro.
-from funcoes.percursos import caminho_mais_seguro
+from funcoes.percursos import (
+    encontrar_rota_evacuacao,
+    caminho_mais_seguro
+)
 
 def mostrar_menu():
     """Apresenta todas as opções do programa."""
@@ -435,12 +439,68 @@ def executar_menu(estado):
             # Executar a análise da evolução das medições.
             evolucao_varios_dias(caminho)
 
-        # OPÇÃO 11 - Percurso de evacuação mais curto.
+        
+        # OPÇÃO 11 - Tarefa 11: Percurso de evacuação mais curto.
         elif opcao == 11:
 
-            print(
-                "\nA tarefa 11 ainda não está integrada no menu."
-            )
+            # Verificar se já foi carregada uma matriz.
+            if estado["matriz"] is None:
+                print("É necessário carregar primeiro um ficheiro.")
+                continue
+
+            print("\n===== Percurso de evacuação mais curto =====")
+
+            try:
+                # Solicitar a linha da aldeia.
+                linha = int(
+                    input("Introduza a linha da aldeia: ")
+                )
+
+                # Solicitar a coluna da aldeia.
+                coluna = int(
+                    input("Introduza a coluna da aldeia: ")
+                )
+
+                # Guardar a posição da aldeia num tuplo.
+                aldeia = (linha, coluna)
+
+                # Procurar o percurso de evacuação.
+                resultado = encontrar_rota_evacuacao(
+                    estado["matriz"],
+                    aldeia
+                )
+
+                # Verificar se foi encontrado um percurso.
+                if resultado is None:
+
+                    print(
+                        "\nNão existe um percurso de evacuação possível."
+                    )
+
+                else:
+                    # Separar a rota do número de passos.
+                    rota, passos = resultado
+
+                    print("\nPercurso de evacuação encontrado:")
+
+                    # Apresentar as coordenadas da rota.
+                    print(
+                        "Rota: " +
+                        " -> ".join(
+                            f"({linha}, {coluna})"
+                            for linha, coluna in rota
+                        )
+                    )
+
+                    # Apresentar o número de passos necessários.
+                    print(f"Número de passos: {passos}")
+
+            except ValueError:
+                # Tratar entradas que não sejam números inteiros.
+                print(
+                    "\nErro: introduza coordenadas com números inteiros."
+                )
+
 
         # OPÇÃO 12 - Tarefa 12: Grupos de combustível.
         elif opcao == 12:
