@@ -132,9 +132,7 @@ def simular_incendio(matriz, ignicao, vento):
         matrizTarefa9NovoLayout.append(" ".join(new_row))
 
     final_map = "\n".join(matrizTarefa9NovoLayout) #a matriz com o novo layout esta armazenado nessa variavel, agora so falta meter no return
-
     return (f"Passos em que ocorreu alguma alteração: {contadorDePassos}\n"f"Células combustíveis que arderam: {percentagem_cells_que_queimaram:.2f}%\n"f"Mapa final:\n{final_map}")
-
 
 
 # FUNÇÃO AUXILIAR DA TAREFA 16
@@ -172,8 +170,6 @@ def obter_celulas_ardidas(resultado):
                 # Guardar a coordenada da célula ardida.
                 celulas_a_arder.append((linha, coluna))
     return celulas_a_arder
-
-
 
 # TAREFA 16 - TESTE DE FAIXA DE CONTENÇÃO
 def testar_faixa(matriz, faixa, ignicao, aldeia, vento):
