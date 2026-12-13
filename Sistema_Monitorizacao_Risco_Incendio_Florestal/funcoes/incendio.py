@@ -76,129 +76,102 @@ def propagar_um_passo(matriz, a_arder, vento):
     return incendio_inicio + novas_ignicoes
 
 # TAREFA 9 - SIMULAÇÃO COMPLETA DO INCÊNDIO
-def simular_incendio(matriz, ignicao, vento, detalhado=False):
-    """
-    Executa a simulação completa do incêndio.
+def simular_incendio(matriz, ignicao, vento):
+    """Repete passos até o estado deixar de mudar."""
 
-    A função é utilizada nas tarefas 9 e 16.
+#A logica para calcular o numero desteps é termos 2 listas, uma lista atrasada e uma atualizada.
+#Depois é so compara as duas listas e se a lista atualizada tiver sempre "um passo a frente" da lista atrasada quer dizer que há propagacao de fogo
+#uma vez que a lista atrasada torna-se igual a lista atualizada, quer dizer que deixou de haver propagacao de fogo
 
-    Na tarefa 9, devolve o resultado em texto.
-    Na tarefa 16, com detalhado=True, devolve um dicionário
-    com os dados necessários para verificar se a aldeia ardeu.
-    """
+    ListaBurnedCellsAtrasada = [ignicao] #lista aonde tem a coordenada (tuple: linha, coluna) da celula de igniçao introduzida pelo user
 
-    # Verificar se a matriz está vazia.
-    if not matriz or not matriz[0]:
-        raise ValueError("A matriz está vazia.")
+    contadorDePassos = 0 #isto conta os passos de cada propagacao
 
-    # Obter as coordenadas da célula de ignição.
-    linha, coluna = ignicao
+    numeroTotalCells = 0 #numero total de celulas combustiveis
 
-    # Verificar se a linha da ignição está dentro dos limites.
-    if not (0 <= linha < len(matriz)):
-        raise ValueError("Linha da ignição fora dos limites.")
+# este loop diz o numero total de cells combustiveis, logo ignora todas as nao combustiveis
+    for linha in matriz:
+        for valor in linha:
+            if valor != -1:
+                numeroTotalCells += 1
 
-    # Verificar se a coluna da ignição está dentro dos limites.
-    if not (0 <= coluna < len(matriz[linha])):
-        raise ValueError("Coluna da ignição fora dos limites.")
-
-    # Verificar se a célula escolhida pode iniciar o incêndio.
-    nivel = classificar_valor(matriz[linha][coluna])
-
-    if nivel in (".", "L") or matriz[linha][coluna] == -1:
-        raise ValueError(
-            "A ignição deve estar numa célula de nível M, H, V ou X."
-        )
-
-    # Normalizar a direção do vento.
-    vento = vento.strip().upper()
-
-    # Verificar se a direção do vento é válida.
-    if vento not in ("N", "S", "E", "W"):
-        raise ValueError("O vento deve ser N, S, E ou W.")
-
-    # Inicializar a lista com a célula onde começa o incêndio.
-    a_arder = [ignicao]
-
-    # Inicializar o contador de passos.
-    contador_de_passos = 0
-
-    # Repetir a propagação até não existirem novas células a arder.
+    #definimos um loop em que executa a tarefa 8 (propagar 1 passo) e vai continuar a executar enquanto houver celulas para ser queimadas
     while True:
+        ListaAtualizadaEcomparacao = propagar_um_passo(matriz, ListaBurnedCellsAtrasada, vento) #obtem se a lista constituida pela celula ignition (a que começou com o fogo) + as celulas vizinhas que foram queimadas
 
-        # Executar um passo de propagação.
-        novo_estado = propagar_um_passo(matriz, a_arder, vento)
-
-        # Verificar se a propagação já não provoca alterações.
-        if novo_estado == a_arder:
+        if ListaAtualizadaEcomparacao == ListaBurnedCellsAtrasada: #caso ambas sejam iguais, ja nao ha mais propagacao, com isso salta para fora do loop e a simulaçao do fogo acaba
             break
 
-        # Atualizar a lista de células a arder.
-        a_arder = novo_estado
+        contadorDePassos += 1 #com a execuçao da linha a cima do statement if, uma propagacao é simulada entao o step fica mais um e sempre assim
+        ListaBurnedCellsAtrasada = ListaAtualizadaEcomparacao #Atualiza-se a lista que está atrasada e depois no inicio do loop, a lista "ListaAtualizadaEcomparacao" acaba por ser atualizada denovo e depois compara com os dados da iteraçao anterior
 
-        # Contabilizar o passo em que ocorreu uma alteração.
-        contador_de_passos += 1
+    #quando já nao ha mais propagaçao do fogo, saimos do loop e vemos o tamanho da lista, com isso obtemos o numero de burned cells
+    #que acaba por ser quantas tuplos (coordenadas: linha, coluna) a matriz atualizada tem.
 
-    # Contar o número total de células combustíveis.
-    total_combustiveis = 0
+    numeroBurnedCells = len(ListaAtualizadaEcomparacao)
 
-    for linha_matriz in matriz:
-        for valor in linha_matriz:
+    #o numero totalcells e numeroburnedcells vai ser util para o calcula da percentagem de burned cells como pede no enunciado
 
-            # As células com valor -1 não são combustíveis.
-            if valor != -1:
-                total_combustiveis += 1
+    percentagem_cells_que_queimaram = (numeroBurnedCells / numeroTotalCells) * 100 #de todas as celulas *COMBUSTIVEIS*, ver quantas foram queimadas e multiplicar por cem para obter uma percentagem
 
-    # Calcular a percentagem de células combustíveis que arderam.
-    # A célula de ignição também está incluída.
-    if total_combustiveis > 0:
-        percentagem = (len(a_arder) / total_combustiveis) * 100
-    else:
-        percentagem = 0.0
+    matrizTarefa9 = criar_mapa_risco(matriz)
 
-    # Criar o mapa de risco sem alterar a matriz original.
-    mapa_final = criar_mapa_risco(matriz)
+    for tuplo in ListaAtualizadaEcomparacao: #percorrer as coordenadas de todas as cells que queimaram
+        i = tuplo[0] #obter o numero da linha
+        j = tuplo[1] #obter o numero da coluna
+        matrizTarefa9[i][j] = "*" #substituir a cell queimada, situada na linha i, coluna j por um * como pedido no enunciado
 
-    # Marcar com "*" as células que arderam.
-    for linha, coluna in a_arder:
-        mapa_final[linha][coluna] = "*"
+    # a matrizTarefa9 tem o layout listas dentro de uma lista so que quero o layout de uma matriz a serio, entao eu vou construir o loop que ja usei varias vezes para construir uma matriz nova, so que a matriz nova que vou criar vai ter um layout diferente e nao valores diferentes:
 
-    # Preparar os resultados detalhados para a tarefa 16.
-    resultado = {
-        "mapa_final": mapa_final,
-        "passos": contador_de_passos,
-        "percentagem": percentagem,
-        "a_arder": a_arder
-    }
+    matrizTarefa9NovoLayout = []
 
-    # Se for solicitada a informação detalhada,
-    # devolver o dicionário em vez do texto.
-    if detalhado:
-        return resultado
+    for row in matrizTarefa9:
+        new_row = []
+        for value in row:
+            new_row.append(value)
+        matrizTarefa9NovoLayout.append(" ".join(new_row))
 
-    # Criar uma lista para guardar as linhas do mapa em texto.
-    linhas_mapa = []
+    final_map = "\n".join(matrizTarefa9NovoLayout) #a matriz com o novo layout esta armazenado nessa variavel, agora so falta meter no return
 
-    # Percorrer todas as linhas do mapa final.
-    for linha_mapa in mapa_final:
+    return (f"Passos em que ocorreu alguma alteração: {contadorDePassos}\n"f"Células combustíveis que arderam: {percentagem_cells_que_queimaram:.2f}%\n"f"Mapa final:\n{final_map}")
 
-        # Juntar os símbolos da linha, separados por espaços.
-        texto_linha = " ".join(str(simbolo) for simbolo in linha_mapa)
 
-        # Adicionar a linha à lista.
-        linhas_mapa.append("   " + texto_linha)
 
-    # Juntar todas as linhas do mapa.
-    mapa_texto = "\n".join(linhas_mapa)
+# FUNÇÃO AUXILIAR DA TAREFA 16
+def obter_celulas_ardidas(resultado):
+    """
+    Extrai as coordenadas das células ardidas a partir
+    do texto devolvido pela função simular_incendio().
+    """
 
-    # Devolver o resultado da tarefa 9.
-    return (
-        f"Passos em que ocorreu alguma alteração: {contador_de_passos}\n"
-        f"Percentagem de células combustíveis que arderam: "
-        f"{percentagem:.2f}%\n"
-        f"Mapa final:\n"
-        f"{mapa_texto}"
-    )
+    # Separar o texto do mapa final do restante resultado.
+    partes = resultado.split("Mapa final:\n")
+
+    # Verificar se o resultado contém o mapa final.
+    if len(partes) != 2:
+        raise ValueError("Não foi possível obter o mapa final.")
+
+    # Obter as linhas do mapa.
+    linhas_mapa = partes[1].strip().splitlines()
+
+    # Criar uma lista para guardar as coordenadas ardidas.
+    celulas_a_arder = []
+
+    # Percorrer todas as linhas do mapa.
+    for linha in range(len(linhas_mapa)):
+
+        # Separar os símbolos da linha.
+        valores = linhas_mapa[linha].split()
+
+        # Percorrer todas as colunas.
+        for coluna in range(len(valores)):
+
+            # O símbolo * representa uma célula que ardeu.
+            if valores[coluna] == "*":
+
+                # Guardar a coordenada da célula ardida.
+                celulas_a_arder.append((linha, coluna))
+    return celulas_a_arder
 
 
 # TAREFA 16 - TESTE DE FAIXA DE CONTENÇÃO
@@ -286,8 +259,11 @@ def testar_faixa(matriz, faixa, ignicao, aldeia, vento):
     resultado_sem_faixa = simular_incendio(
         matriz,
         ignicao,
-        vento,
-        detalhado=True
+        vento
+    )
+    # Obter as coordenadas das células ardidas a partir do mapa final.
+    celulas_sem_faixa = obter_celulas_ardidas(
+        resultado_sem_faixa
     )
 
     # CRIAR UMA CÓPIA DA MATRIZ
@@ -316,15 +292,19 @@ def testar_faixa(matriz, faixa, ignicao, aldeia, vento):
     resultado_com_faixa = simular_incendio(
         matriz_com_faixa,
         ignicao,
-        vento,
-        detalhado=True
+        vento
+    )
+
+    # Obter as coordenadas das células ardidas a partir do mapa final.
+    celulas_com_faixa = obter_celulas_ardidas(
+        resultado_com_faixa
     )
 
     # Verificar se a aldeia ardeu sem a faixa de contenção.
-    aldeia_arde_sem = aldeia in resultado_sem_faixa["a_arder"]
+    aldeia_arde_sem = aldeia in celulas_sem_faixa
 
     # Verificar se a aldeia ardeu com a faixa de contenção.
-    aldeia_arde_com = aldeia in resultado_com_faixa["a_arder"]
+    aldeia_arde_com = aldeia in celulas_com_faixa
 
     # DETERMINAR A CONCLUSÃO
     # Se a aldeia não ardeu sem faixa, não estava em risco.
