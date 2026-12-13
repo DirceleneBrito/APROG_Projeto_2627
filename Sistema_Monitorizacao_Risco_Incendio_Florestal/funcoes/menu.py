@@ -40,6 +40,9 @@ from funcoes.incendio import (
 # Tarefa 13: gerar relatório num ficheiro.
 from funcoes.relatorio import escrever_relatorio
 
+# Tarefa 15: percurso de travessia mais seguro.
+from funcoes.percursos import caminho_mais_seguro
+
 def mostrar_menu():
     """Apresenta todas as opções do programa."""
 
@@ -548,12 +551,20 @@ def executar_menu(estado):
             # Executar a função da tarefa 14.
             equipas_combate(estado["matriz"])
 
-        # OPÇÃO 15 - Percurso de travessia mais seguro.
+        
+        # OPÇÃO 15 - Tarefa 15: Percurso de travessia mais seguro.
         elif opcao == 15:
 
-            print(
-                "\nA tarefa 15 ainda não está integrada no menu."
-            )
+            # Verificar se já foi carregada uma matriz.
+            if estado["matriz"] is None:
+                print("É necessário carregar primeiro um ficheiro.")
+                continue
+
+            print("\n===== Percurso de travessia mais seguro =====")
+
+            # Executar a função que procura o percurso com menor risco.
+            caminho_mais_seguro(estado["matriz"])
+
 
        
         # OPÇÃO 16 - Tarefa 16: Teste de faixa de contenção.

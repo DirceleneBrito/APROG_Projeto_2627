@@ -157,5 +157,5 @@ def caminho_mais_seguro(matriz):
     if perigo is None:
         print("Não é possível atravessar.")
         return
-    print(f"Risco mínimo:: {perigo}")
+    print(f"Risco mínimo: {perigo}")
     print("Percurso: " + " -> ".join(f"({r}, {c})" for r, c in percurso))    
