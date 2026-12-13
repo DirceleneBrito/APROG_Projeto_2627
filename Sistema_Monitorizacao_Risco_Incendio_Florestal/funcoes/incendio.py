@@ -174,6 +174,7 @@ def obter_celulas_ardidas(resultado):
     return celulas_a_arder
 
 
+
 # TAREFA 16 - TESTE DE FAIXA DE CONTENÇÃO
 def testar_faixa(matriz, faixa, ignicao, aldeia, vento):
     """
